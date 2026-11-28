@@ -49,6 +49,10 @@ Each rank already includes the lower ones, so give an actor one rank.
 
 **Stacking templates.** The **Stacking templates** setting decides how several templates on one actor combine. **Layers** (the default): a role, a threat level, a rank, each group of traits and each background add up, but two templates from the same layer take the highest value. Warlord WS +10 and Boss WS +10 give WS +20, while Boss WS +10 and Legendary WS +20 give WS +20. Penalties always add up. **Add up**: everything adds. **Highest value**: only the strongest bonus and the strongest penalty count. The same goes for skill advances, talent ranks and creature traits. A skill or creature trait that two templates need stays until the last of them is removed.
 
+**Boost bar, favourites and Essentials.** The top of the Forge has a **Boost** bar: Elite, Boss and Legendary, and the three Magical Power templates, applied to all selected tokens with one click. Star a template to keep it under **Favourites**; the last six applied show under **Recently used**. The list opens in the **Essentials** view, the ~50 templates needed most often (threat levels, monster roles, a few traits and the first two ranks of every profession); **All** shows the rest, and searching always looks through all of them.
+
+**Magical Power.** Adept Mage, Mighty Mage and Archmage make a caster better at the magic it already has: every Channelling it owns (any Wind, Dhar, Waaagh!) and Language (Magick) gain advances, plus Willpower, Intelligence, Aethyric Attunement, Instinctive Diction and, for the Archmage, War Wizard and Magical. They add no new Wind, Lore or spells, and they are not applied to an actor without magic. They have their own layer, so they stack with Boss or Legendary.
+
 **GM hints.** Every template has a short GM note on what it is for and what it pairs with. It shows in the Forge preview and in the template's GM description.
 
 Drag a template onto a character, NPC or creature. It changes the characteristics and adds skills, talents and gear. Some ranks ask you to pick a talent or a weapon, wizards choose their spells, and a few ranks add a title such as "Sergeant" to the name.

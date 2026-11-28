@@ -67,7 +67,8 @@
       "Confirm": "Choose"
     },
     "Notifications": {
-      "Skipped": "{template}: not available in your active compendiums, so not added: {items}"
+      "Skipped": "{template}: not available in your active compendiums, so not added: {items}",
+      "NoMagic": "{template}: {actor} has no magic (no Channelling, spells or Spellcaster), so the template was not applied."
     },
     "Forge": {
       "Title": "Enemy Forge",
@@ -112,7 +113,9 @@
         "Post": "After the name: {title}",
         "Apply": "Apply to the targets ({count})",
         "LoreNote": "Channelling and the magic talent follow the Lore chosen when applying.",
-        "ChosenDeity": "chosen deity"
+        "ChosenDeity": "chosen deity",
+        "Boost": "Owned skills only",
+        "RequiresMagic": "Only strengthens magic the actor already has (Channelling, Language (Magick)): adds no new Wind, Lore or spells. Not applied to actors without magic."
       },
       "Current": {
         "Title": "Current values",
@@ -123,6 +126,19 @@
         "ModeSum": "templates add up",
         "ModeMax": "templates take the highest value",
         "ModeLayers": "templates stack by layer"
+      },
+      "Quick": {
+        "Title": "Boost",
+        "Tooltip": "Apply {template} to all targets"
+      },
+      "Favorites": "Favourites",
+      "Recent": "Recently used",
+      "Favorite": "Add to favourites",
+      "Unfavorite": "Remove from favourites",
+      "View": {
+        "core": "Essentials",
+        "all": "All",
+        "Hint": "Essentials: the templates you need most often. Searching always looks through all of them."
       }
     },
     "Settings": {

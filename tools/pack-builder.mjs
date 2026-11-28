@@ -114,7 +114,7 @@ export function buildSpellLinks(names, coreItems, key) {
   });
 }
 
-function buildItem({ key, en, icon, folder, sort, data, description, hint, pre, post, tier, category, layer, coreItems, coreTraits, addonTalents }) {
+function buildItem({ key, en, icon, folder, sort, data, description, hint, pre, post, tier, category, layer, core, quick, coreItems, coreTraits, addonTalents }) {
   const characteristics = Object.fromEntries(CHARACTERISTICS.map((c) => [c, data.c[c] ?? 0]));
   const _id = stableId(key);
   return {
@@ -131,7 +131,7 @@ function buildItem({ key, en, icon, folder, sort, data, description, hint, pre, 
       trappings: buildTrappings(data.gear, coreItems, key)
     },
     effects: [],
-    flags: { [MODULE_ID]: { managed: true, tier, category, layer, spells: buildSpellLinks(data.sp ?? [], coreItems, key), ...(data.lc ? { loreChoice: data.lc } : {}), optional: [...new Set([...data.t, ...data.tc.flat()])].filter((name) => addonTalents.has(name)) } }
+    flags: { [MODULE_ID]: { managed: true, tier, category, layer, spells: buildSpellLinks(data.sp ?? [], coreItems, key), ...(data.lc ? { loreChoice: data.lc } : {}), ...(data.boost ? { boost: data.boost, requires: "magic" } : {}), ...(core ? { core: true } : {}), ...(quick ? { quick } : {}), optional: [...new Set([...data.t, ...data.tc.flat()])].filter((name) => addonTalents.has(name)) } }
   };
 }
 
@@ -155,7 +155,7 @@ export function tierSuffix(tier) {
 }
 
 /** Składa dokumenty kompendium i polskie tłumaczenie. */
-export function buildAll({ archetypes, humanGroups = [], roleGroups = [], tierGroups = [], traitGroups = [], powerTiers, hints = {}, coreItems, coreTraits = {}, addonTalents = [] }) {
+export function buildAll({ archetypes, humanGroups = [], roleGroups = [], tierGroups = [], traitGroups = [], powerTiers, hints = {}, core = [], quick = [], coreItems, coreTraits = {}, addonTalents = [] }) {
   const addons = new Set(addonTalents);
   const folders = [];
   const items = [];
@@ -167,6 +167,7 @@ export function buildAll({ archetypes, humanGroups = [], roleGroups = [], tierGr
    * a każda grupa cech i każda grupa tła jest osobną warstwą.
    */
   const layerOf = (category, group, rank) => {
+    if (group.layer) return group.layer;
     if (category.id === "traits") return `traits/${group.id}`;
     if (category.id === "people") return rank ? "people" : `people/${group.id}`;
     return category.id;
@@ -181,13 +182,14 @@ export function buildAll({ archetypes, humanGroups = [], roleGroups = [], tierGr
     if (!hint?.[0] || !hint?.[1]) throw new Error(`Brak podpowiedzi dla MG (EN i PL) dla szablonu ${key}`);
     items.push(buildItem({
       key, en, icon: group.icon, folder: stableId(`folder/${group.id}`), sort: (index + 1) * 1000,
-      data, description: source.d[0], hint: hint[0], pre: source.pre?.[0], post: source.post?.[0], tier, category: category.id, layer: layerOf(category, group, rank), coreItems, coreTraits, addonTalents: addons
+      data, description: source.d[0], hint: hint[0], pre: source.pre?.[0], post: source.post?.[0], tier, category: category.id, layer: layerOf(category, group, rank),
+      core: core.includes(key), quick: quick.includes(key) ? quick.indexOf(key) + 1 : 0, coreItems, coreTraits, addonTalents: addons
     }));
     if (entries[en]) throw new Error(`Powtórzona nazwa szablonu: ${en}`);
     entries[en] = { name: source.pl + tierSuffix(tier), description: `<p>${source.d[1]}</p>`, gmdescription: `<p>${hint[1]}</p>`, ...(source.pre ? { pre: source.pre[1] } : {}), ...(source.post ? { post: source.post[1] } : {}) };
   };
 
-  const overlay = (item) => ({ c: item.c, s: item.s, t: item.t, sc: item.sc ?? [], tc: item.tc ?? [], l: item.l ?? {}, gear: item.gear ?? [], tr: item.tr ?? [], sp: item.sp ?? [], lc: item.lc });
+  const overlay = (item) => ({ c: item.c, s: item.s, t: item.t, sc: item.sc ?? [], tc: item.tc ?? [], l: item.l ?? {}, gear: item.gear ?? [], tr: item.tr ?? [], sp: item.sp ?? [], lc: item.lc, boost: item.boost });
 
   const addCategory = (category, groups, sort) => {
     folders.push(buildFolder(category, sort));
@@ -216,6 +218,9 @@ export function buildAll({ archetypes, humanGroups = [], roleGroups = [], tierGr
   const keys = new Set(items.map((item) => item._id));
   const orphans = Object.keys(powerTiers).filter((key) => !keys.has(stableId(key)));
   if (orphans.length) throw new Error(`Tier siły dla nieistniejących szablonów: ${orphans.join(", ")}`);
+  // Widok podstawowy i pasek szybkich wzmocnień też muszą wskazywać istniejące szablony
+  const listed = [...core, ...quick].filter((key) => !keys.has(stableId(key)));
+  if (listed.length) throw new Error(`Lista podstawowych albo szybkich wskazuje nieistniejące szablony: ${listed.join(", ")}`);
 
   const translation = {
     label: "Szablony NPC",

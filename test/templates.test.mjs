@@ -8,17 +8,18 @@ import { HUMAN_GROUPS } from "../content/human-overlays.mjs";
 import { ROLE_GROUPS } from "../content/roles.mjs";
 import { TIER_GROUPS } from "../content/tiers.mjs";
 import { TRAIT_GROUPS } from "../content/traits.mjs";
+import { CORE_TEMPLATES, QUICK_TEMPLATES } from "../content/core.mjs";
 import { accumulateRank, buildAll, buildSpellLinks, buildTraits, buildTrappings, stableId, tierSuffix } from "../tools/pack-builder.mjs";
 import { buildAvailability, buildNameMap, isAvailable, resolveName } from "../scripts/names.mjs";
-import { affixesFor, describeTemplate, filterTemplates, projectCharacteristics, projectSkills, romanTier, stripTier, summarizeStack, uniqueTargets } from "../scripts/forge-model.mjs";
+import { affixesFor, describeTemplate, filterTemplates, projectCharacteristics, projectSkills, pushRecent, romanTier, stripTier, summarizeStack, toggleFavorite, uniqueTargets } from "../scripts/forge-model.mjs";
 import { BLESS_SCRIPT, blessingsFor, deityInName, deityOptions, needsDeityChoice, withDeity, withoutBlessScript } from "../scripts/deity.mjs";
 import { ARCANE_LORES, arcaneOptions, loreOptions, loreProfile, loreSpecialisation, needsLoreChoice, withLore } from "../scripts/lore.mjs";
-import { grantedItemData, keepAvailable, localizedSystem, pruneChoices, splitOwnedSkills, revertUpdate, splitOwnedTraits, stackUpdate, stripAffixes, templateUpdate, traitValue, woundsAfterTemplate } from "../scripts/apply.mjs";
+import { boostedSkills, grantedItemData, keepAvailable, localizedSystem, pruneChoices, splitOwnedSkills, revertUpdate, splitOwnedTraits, stackUpdate, stripAffixes, templateUpdate, traitValue, woundsAfterTemplate } from "../scripts/apply.mjs";
 import { addRating, combineCharacteristics, combineValues, missingTalents, readStack, removeRating, stackedValue, talentRequirements, talentsToRestore } from "../scripts/stacking.mjs";
 
 const coreItems = JSON.parse(readFileSync(new URL("../content/core-items.json", import.meta.url), "utf8"));
 const coreTraits = JSON.parse(readFileSync(new URL("../content/core-traits.json", import.meta.url), "utf8"));
-const built = buildAll({ archetypes: ARCHETYPES, humanGroups: HUMAN_GROUPS, roleGroups: ROLE_GROUPS, tierGroups: TIER_GROUPS, traitGroups: TRAIT_GROUPS, powerTiers: POWER_TIERS, hints: HINTS, coreItems, coreTraits, addonTalents: ADDON_TALENTS });
+const built = buildAll({ archetypes: ARCHETYPES, humanGroups: HUMAN_GROUPS, roleGroups: ROLE_GROUPS, tierGroups: TIER_GROUPS, traitGroups: TRAIT_GROUPS, powerTiers: POWER_TIERS, hints: HINTS, core: CORE_TEMPLATES, quick: QUICK_TEMPLATES, coreItems, coreTraits, addonTalents: ADDON_TALENTS });
 // Nazwy w kompendium mają dopisek tieru, np. "Boss (Tier IV)"; testy szukają po nazwie bazowej
 const baseName = (name) => name.replace(/ \(Tier [IV]+\)$/, "");
 const LABELS = { petty: "Magia Prosta", fire: "Ogień", heavens: "Niebiosa", metal: "Metal", beasts: "Bestie", life: "Życie", light: "Światło", death: "Śmierć", shadow: "Cień", necromancy: "Nekromancja", undivided: "Niepodzielony Chaos", greatMaw: "Wielka Paszcza", tzeentch: "Tzeentch" };
@@ -661,5 +662,70 @@ describe("nazwy w aktywnym tłumaczeniu", () => {
     expect(stripAffixes("Goblin (Szaman) (Szaman)", "", "(Szaman)")).toBe("Goblin (Szaman)");
     expect(stripAffixes("Goblin", "", "(Szaman)")).toBe("Goblin");
     expect(stripAffixes("Goblin (Szamanka)", "", "(Szaman)")).toBe("Goblin (Szamanka)");
+  });
+});
+
+describe("Moc magiczna, widok podstawowy i skróty Kuźni", () => {
+  const flags = (name) => byName(name).flags["wfrp4e-npc-templates"];
+
+  it("Moc magiczna ma własną warstwę i wzmacnia tylko posiadane umiejętności", () => {
+    for (const name of ["Adept Mage", "Mighty Mage", "Archmage"]) {
+      expect(flags(name).layer).toBe("magic");
+      expect(flags(name).requires).toBe("magic");
+      // Bez nowego Splatania, tradycji, Magii Tajemnej i czarów
+      expect(byName(name).system.skills.list).toEqual([]);
+      expect(byName(name).system.lores.list).toEqual([]);
+      expect(flags(name).spells).toEqual([]);
+      expect(byName(name).system.talents.list.some((talent) => /Arcane Magic|Petty Magic/.test(talent.name))).toBe(false);
+    }
+    expect(flags("Mighty Mage").boost).toEqual({ Channelling: 20, "Language (Magick)": 20 });
+    expect(flags("Boss").layer).toBe("tiers");
+    expect(flags("Boss").boost).toBeUndefined();
+  });
+
+  it("boost podnosi każde posiadane Splatanie i Język (Magiczny), po angielsku i po polsku", () => {
+    const pl = { Channelling: "Splatanie Magii", "Language (Magick)": "Język (Magiczny)" };
+    const owned = ["Splatanie Magii (Aqshy)", "Splatanie Magii (Dhar)", "Język (Magiczny)", "Unik", "Channelling (Ulgu)"];
+    expect(boostedSkills({ Channelling: 20, "Language (Magick)": 10 }, owned, (base) => pl[base] ?? base)).toEqual([
+      { name: "Splatanie Magii (Aqshy)", advances: 20 }, { name: "Splatanie Magii (Dhar)", advances: 20 }, { name: "Channelling (Ulgu)", advances: 20 },
+      { name: "Język (Magiczny)", advances: 10 }
+    ]);
+    // Bez magii – nic; nazwa tylko zaczynająca się podobnie nie pasuje
+    expect(boostedSkills({ Channelling: 20 }, ["Unik", "Channellingowy"], (b) => b)).toEqual([]);
+  });
+
+  it("podgląd opisuje wzmocnienie i wymóg magii", () => {
+    const data = describeTemplate(byName("Archmage").system, flags("Archmage"), { translate: (name) => name });
+    expect(data.boosts).toEqual(["Channelling +30", "Language (Magick) +30"]);
+    expect(data.requiresMagic).toBe(true);
+    expect(data.skills).toEqual([]);
+  });
+
+  it("widok podstawowy i pasek Wzmocnij wskazują istniejące szablony", () => {
+    expect(built.items.filter((item) => item.flags["wfrp4e-npc-templates"].core)).toHaveLength(CORE_TEMPLATES.length);
+    const quick = built.items.filter((item) => item.flags["wfrp4e-npc-templates"].quick).sort((a, b) => a.flags["wfrp4e-npc-templates"].quick - b.flags["wfrp4e-npc-templates"].quick);
+    expect(quick.map((item) => baseName(item.name))).toEqual(["Elite", "Boss", "Legendary", "Adept Mage", "Mighty Mage", "Archmage"]);
+    expect(() => buildAll({ archetypes: ARCHETYPES, humanGroups: HUMAN_GROUPS, roleGroups: ROLE_GROUPS, tierGroups: TIER_GROUPS, traitGroups: TRAIT_GROUPS, powerTiers: POWER_TIERS, hints: HINTS, core: ["body/nope"], coreItems, coreTraits, addonTalents: ADDON_TALENTS })).toThrow(/body\/nope/);
+  });
+
+  it("widok podstawowy chowa resztę, ale wyszukiwanie przeszukuje wszystko", () => {
+    const entries = [{ name: "Boss", core: true, tier: 4, category: "tiers" }, { name: "Garbus", core: false, tier: 1, category: "traits" }];
+    expect(filterTemplates(entries, { coreOnly: true }).map((e) => e.name)).toEqual(["Boss"]);
+    expect(filterTemplates(entries, { coreOnly: true, search: "garb" }).map((e) => e.name)).toEqual(["Garbus"]);
+    expect(filterTemplates(entries).map((e) => e.name)).toEqual(["Boss", "Garbus"]);
+  });
+
+  it("ostatnio użyte bez powtórzeń i z limitem, ulubione przełączane", () => {
+    expect(pushRecent(["a", "b", "c"], "b")).toEqual(["b", "a", "c"]);
+    expect(pushRecent(["1", "2", "3", "4", "5", "6"], "7")).toEqual(["7", "1", "2", "3", "4", "5"]);
+    expect(toggleFavorite(["a"], "b")).toEqual(["a", "b"]);
+    expect(toggleFavorite(["a", "b"], "a")).toEqual(["b"]);
+  });
+
+  it("Flisak jest osobnym fachem z bosakiem", () => {
+    const boatman = byName("Boatman");
+    expect(built.translation.entries[boatman.name].name).toBe("Flisak (Tier I)");
+    expect(boatman.system.skills.list.map((skill) => skill.name)).toContain("Row");
+    expect(boatman.system.trappings.options.map((option) => option.name)).toEqual(["Boat Hook"]);
   });
 });

@@ -12,6 +12,7 @@ export const POWER_TIERS = {
   // Poziom zagrożenia
   "tier-strength/cannon-fodder": 1, "tier-strength/grizzled": 2, "tier-strength/elite": 3, "tier-strength/boss": 4, "tier-strength/legendary": 5,
   "bane/apex-predator": 4, "bane/nemesis": 5, "bane/unkillable": 5, "bane/scourge": 5, "bane/spell-breaker": 4, "bane/doom-incarnate": 5,
+  "magic-power/adept-mage": 2, "magic-power/mighty-mage": 3, "magic-power/archmage": 4,
   // Cechy
   "body/mighty": 2, "body/hulking": 2, "body/brutish": 2, "body/swift": 2, "body/hardened": 2, "body/ancient": 4, "body/venomous": 2, "body/thick-hided": 2, "body/iron-hided": 3, "body/horned": 1, "body/lashing-tail": 2, "body/winged": 2, "body/wall-crawler": 1,
   "nature/sly": 1, "nature/cunning": 1, "nature/fanatic": 2, "nature/rabid": 2, "nature/lurker": 1, "nature/marsh-dweller": 1, "nature/man-eater": 1, "nature/territorial": 1,
@@ -34,7 +35,7 @@ export const POWER_TIERS = {
   "priest/novice": 1, "priest/priest": 2, "priest/warrior-priest": 4, "priest/high-priest": 4,
   // Ludzie – tło
   "origins/reiklander": 1, "origins/middenheimer": 1, "origins/stirlander": 1, "origins/nordlander": 1, "origins/hochlander": 1, "origins/kislevite": 1, "origins/tilean": 1, "origins/bretonnian": 1, "origins/estalian": 1, "origins/norscan": 2,
-  "trades/innkeeper": 1, "trades/blacksmith": 2, "trades/farmer": 1, "trades/scribe": 1, "trades/miner": 2, "trades/coachman": 1, "trades/servant": 1, "trades/beggar": 1, "trades/entertainer": 1, "trades/butcher": 2, "trades/fisher": 1,
+  "trades/innkeeper": 1, "trades/blacksmith": 2, "trades/farmer": 1, "trades/scribe": 1, "trades/miner": 2, "trades/coachman": 1, "trades/servant": 1, "trades/beggar": 1, "trades/entertainer": 1, "trades/butcher": 2, "trades/fisher": 1, "trades/boatman": 1,
   "faith/sigmarite": 1, "faith/ulrican": 1, "faith/shallyan": 1, "faith/morrite": 1, "faith/ranaldan": 1, "faith/flagellant": 2, "faith/witch-hunter-agent": 1, "faith/doubter": 1,
   "status/wealthy-patron": 1, "status/local-hero": 1, "status/spy": 1, "status/disgraced": 1, "status/wanted": 1, "status/corrupt-official": 1
 };

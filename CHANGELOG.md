@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0
+- **Boost bar in the Enemy Forge.** Elite, Boss and Legendary, and the three Magical Power templates, one click away on all selected tokens.
+- **Favourites and Recently used.** Star the templates you reach for; the last six applied stay at the top of the Forge. Both are kept per GM.
+- **Essentials view.** The Forge opens with the ~50 templates needed most often: threat levels, monster roles, a few traits and the first two ranks of every profession. "All" shows the rest, and searching always looks through all of them.
+- **Magical Power:** Adept Mage, Mighty Mage and Archmage strengthen the magic a caster already has (every owned Channelling and Language (Magick), Willpower, Intelligence, Aethyric Attunement, Instinctive Diction; War Wizard and Magical for the Archmage). No new Wind, Lore or spells; not applied to actors without magic. Own layer, so they stack with Boss and Legendary.
+- **Boatman / Flisak**, a new profession for river journeys and toll stations.
+
 ## 0.7.0
 - **Layers, the new default way of stacking templates.** A role, a threat level, a rank, each group of traits and each background add up, but two templates from the same layer take the highest value. Warlord and Boss still make a stronger leader; Boss and Legendary no longer double up. Penalties always add up. "Add up" and "Highest value" stay as options. Actors with several templates from one layer get lower values after updating; choose "Add up" to keep the old numbers.
 - **GM hints.** Every template has a short GM note, in English and Polish, on what it is for and what it pairs with. It shows in the Enemy Forge preview and in the template's GM description.

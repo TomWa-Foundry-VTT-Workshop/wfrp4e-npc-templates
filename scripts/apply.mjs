@@ -92,6 +92,48 @@ export function localizedSystem(system, translateName, loreLabel, specification 
   };
 }
 
+/** Czy nazwa umiejętności ma daną podstawę: dokładnie albo jako specjalizacja, np. "Channelling (Aqshy)". */
+function hasBase(name, base) {
+  return name === base || name.startsWith(`${base} (`);
+}
+
+/**
+ * Rozwinięcia z pola `boost` dla umiejętności, które aktor już ma (wszystkie specjalizacje danej podstawy).
+ * Nie dodaje nowych umiejętności. Nazwy podstaw sprawdzamy po angielsku i w aktywnym tłumaczeniu.
+ * @param {Object<string, number>} boost – podstawa nazwy → rozwinięcia, np. { Channelling: 20 }
+ * @param {string[]} ownedNames – nazwy umiejętności aktora
+ * @param {(base: string) => string} localizeBase
+ */
+export function boostedSkills(boost = {}, ownedNames = [], localizeBase = (base) => base) {
+  const result = [];
+  for (const [base, advances] of Object.entries(boost)) {
+    const bases = [...new Set([base, localizeBase(base)])];
+    for (const name of ownedNames) {
+      if (bases.some((candidate) => hasBase(name, candidate)) && !result.some((entry) => entry.name === name)) result.push({ name, advances });
+    }
+  }
+  return result;
+}
+
+/** Podstawa nazwy w aktywnym tłumaczeniu ("Channelling" → "Splatanie Magii"). */
+const localizeBase = (base) => nameMap.bases.get(base) ?? translate(base);
+
+/** Posiadane umiejętności, które podniesie szablon z polem `boost` (do nakładania i projekcji w Kuźni). */
+export function templateBoosts(template, actor) {
+  const boost = template?.flags?.[MODULE_ID]?.boost;
+  if (!boost || !actor) return [];
+  return boostedSkills(boost, actor.itemTypes.skill.map((skill) => skill.name), localizeBase);
+}
+
+/** Czy aktor czaruje: ma Splatanie (dowolny wiatr), zaklęcia albo cechę Rzucanie Czarów. */
+export function hasMagic(actor) {
+  if (!actor) return false;
+  if (boostedSkills({ Channelling: 1 }, actor.itemTypes.skill.map((skill) => skill.name), localizeBase).length) return true;
+  if (actor.itemTypes.spell?.length) return true;
+  const spellcaster = localizeBase("Spellcaster");
+  return actor.itemTypes.trait.some((trait) => hasBase(trait.name, "Spellcaster") || hasBase(trait.name, spellcaster));
+}
+
 /** Dzieli listę na umiejętności do utworzenia i te, które aktor już ma. Pozycje z wyborem zostają dla okna systemu. */
 export function splitOwnedSkills(list, ownedNames) {
   const keep = [];
@@ -253,6 +295,11 @@ async function createWithChoices(parent, source, options) {
 
 function onPreCreateTemplate(item, _data, options) {
   if (!isManaged(item) || !item.parent) return;
+  // Moc magiczna wzmacnia tylko istniejącą magię: na aktorze bez niej nic by nie dała
+  if (item.flags[MODULE_ID].requires === "magic" && !hasMagic(item.parent)) {
+    ui.notifications.warn(t("Notifications.NoMagic", { template: item.name, actor: item.parent.name }));
+    return false;
+  }
   const source = item.toObject();
   const chosen = options[MODULE_ID];
   // Hook przed utworzeniem jest synchroniczny, więc okna otwierają się po wstrzymaniu tego tworzenia
@@ -270,7 +317,9 @@ function onPreCreateTemplate(item, _data, options) {
   const owned = new Set(item.parent.itemTypes.skill.map((skill) => skill.name));
   const { keep, merge } = splitOwnedSkills(update["system.skills.list"], owned);
   update["system.skills.list"] = keep;
-  update[`flags.${MODULE_ID}.pendingSkills`] = merge.map(({ name, advances }) => ({ name, advances }));
+  // Pole boost: rozwinięcia dla posiadanych umiejętności idą tą samą ścieżką łączenia co scalane umiejętności
+  const boosted = templateBoosts(item, item.parent).filter((entry) => !merge.some((other) => other.name === entry.name));
+  update[`flags.${MODULE_ID}.pendingSkills`] = [...merge, ...boosted].map(({ name, advances }) => ({ name, advances }));
   removeUnavailable(update, system, item.name, item.flags[MODULE_ID].optional ?? []);
   // Wymagania talentów zapamiętujemy zawsze: w trybie "max" po zdjęciu innego szablonu trzeba je odtworzyć
   const needs = {};

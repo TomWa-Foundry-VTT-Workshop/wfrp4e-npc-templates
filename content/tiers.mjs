@@ -24,5 +24,16 @@ export const TIER_GROUPS = [
       { id: "spell-breaker", en: "Bane of Wizards", pl: "Zmora magów", d: ["Hunts those who smell of the Winds, and it can smell them now.", "Poluje na tych, od których czuć Wiatry, i właśnie ich zwietrzył."], c: { i: 15, wp: 25 }, s: { Perception: 20, Cool: 20 }, t: ["Magic Resistance", "Magic Resistance", "Iron Will", "Magic Defiance"], tr: ["Magic Resistance", "Immunity to Psychology", ["Ward", 8], ["Hatred", "Wizards"]] },
       { id: "doom-incarnate", en: "Doom Incarnate", pl: "Wcielona zagłada", d: ["Where it walks, the maps have to be redrawn.", "Tam, gdzie przejdzie, mapy trzeba rysować od nowa."], c: { ws: 30, bs: 15, s: 25, t: 30, i: 20, ag: 10, wp: 30 }, s: { Cool: 40, Dodge: 30, Perception: 30, Intimidate: 40 }, t: ["Combat Master", "Combat Reflexes", "Reaction Strike", "Strike Mighty Blow", "Strike Mighty Blow", "Strike Mighty Blow", "Strike to Injure", "Iron Will", "Whirlwind of Death", "Glorious Demise"], tr: ["Champion", "Elite", "Big", "Hardy", "Regenerate", "Die Hard", "Magical", "Immunity to Psychology", ["Ward", 6], ["Armour", 5], ["Terror", 4]] }
     ]
+  },
+  {
+    // Wzmacnia tylko magię, którą aktor już ma: posiadane Splatanie (dowolny wiatr) i Język (Magiczny).
+    // Nie dodaje wiatru, tradycji ani czarów. Własna warstwa: łączy się z Bossem czy Legendą.
+    // boost – rozwinięcia dla posiadanych umiejętności o tej podstawie nazwy (wszystkie specjalizacje).
+    id: "magic-power", en: "Magical Power", pl: "Moc magiczna", icon: "icons/svg/explosion.svg", layer: "magic",
+    items: [
+      { id: "adept-mage", en: "Adept Mage", pl: "Wprawny mag", d: ["The spells come easier now, and so does the contempt.", "Czary przychodzą mu teraz łatwiej, a pogarda jeszcze łatwiej."], c: { int: 5, wp: 10 }, s: {}, boost: { Channelling: 10, "Language (Magick)": 10 }, t: ["Aethyric Attunement"], tr: [] },
+      { id: "mighty-mage", en: "Mighty Mage", pl: "Potężny mag", d: ["The Winds bend towards it before it even asks.", "Wiatry naginają się ku niemu, zanim zdąży poprosić."], c: { int: 10, wp: 15 }, s: {}, boost: { Channelling: 20, "Language (Magick)": 20 }, t: ["Aethyric Attunement", "Aethyric Attunement", "Instinctive Diction"], tr: [] },
+      { id: "archmage", en: "Archmage", pl: "Arcymag", d: ["Casts in the middle of a melee as calmly as at a lectern.", "Czaruje w środku walki tak spokojnie jak przy pulpicie."], c: { int: 15, wp: 25 }, s: {}, boost: { Channelling: 30, "Language (Magick)": 30 }, t: ["Aethyric Attunement", "Aethyric Attunement", "Aethyric Attunement", "Instinctive Diction", "War Wizard"], tr: ["Magical"] }
+    ]
   }
 ];

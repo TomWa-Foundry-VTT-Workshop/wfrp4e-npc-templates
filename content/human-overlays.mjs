@@ -31,7 +31,8 @@ export const HUMAN_GROUPS = [
       { id: "beggar", en: "Beggar", pl: "Żebrak", d: ["Everyone looks away, which makes this the best seat on the street.", "Wszyscy odwracają wzrok, więc to najlepsze miejsce na całej ulicy."], c: { t: -5, fel: 5 }, s: { Charm: 15, Gossip: 10, "Stealth (Urban)": 5 }, t: ["Panhandle", "Beneath Notice"] },
       { id: "entertainer", en: "Entertainer", pl: "Kuglarz", d: ["Juggles, sings and leaves town shortly before the bill arrives.", "Żongluje, śpiewa i wyjeżdża z miasta tuż przed nadejściem rachunku."], c: { ag: 5, fel: 10 }, s: { "Perform (Juggling)": 20, "Entertain (Singing)": 15, Charm: 5 }, t: ["Public Speaker"] },
       { id: "butcher", en: "Butcher", pl: "Rzeźnik", d: ["Handy with a cleaver and unbothered by the sight of what is inside.", "Sprawnie włada tasakiem i nie rusza go widok tego, co w środku."], c: { s: 5, wp: 5 }, s: { "Melee (Basic)": 10, Cool: 10, Intimidate: 5 }, t: ["Strike to Injure"] },
-      { id: "fisher", en: "Fisher", pl: "Rybak", d: ["Patient, weather-beaten and willing to tell you about the one that got away.", "Cierpliwy, ogorzały i chętnie opowie o tej, która mu uciekła."], c: { dex: 5, t: 5 }, s: { Row: 15, Swim: 10, "Outdoor Survival": 5 }, t: ["Fisherman"] }
+      { id: "fisher", en: "Fisher", pl: "Rybak", d: ["Patient, weather-beaten and willing to tell you about the one that got away.", "Cierpliwy, ogorzały i chętnie opowie o tej, która mu uciekła."], c: { dex: 5, t: 5 }, s: { Row: 15, Swim: 10, "Outdoor Survival": 5 }, t: ["Fisherman"] },
+      { id: "boatman", en: "Boatman", pl: "Flisak", d: ["Knows every shoal and every toll keeper, and which of them can be bribed.", "Zna każdą mieliznę i każdego poborcę myta, a także to, którego da się przekupić."], c: { s: 5, t: 5 }, s: { Row: 20, Swim: 10, "Consume Alcohol": 10, "Melee (Basic)": 5, Gossip: 5 }, t: ["Strong Swimmer", "Dirty Fighting"], gear: ["Boat Hook"] }
     ]
   },
   {

@@ -42,6 +42,10 @@ Hooks.once("init", () => {
     },
     onChange: onStackingChange
   });
+  // Kuźnia: widok listy, ulubione i ostatnio użyte – osobno dla każdego MG
+  game.settings.register(MODULE_ID, "forgeView", { scope: "client", config: false, type: String, default: "core" });
+  game.settings.register(MODULE_ID, "favorites", { scope: "client", config: false, type: Array, default: [] });
+  game.settings.register(MODULE_ID, "recent", { scope: "client", config: false, type: Array, default: [] });
   installApplyHooks();
   installTooltipCleanup();
   game.modules.get(MODULE_ID).api = {

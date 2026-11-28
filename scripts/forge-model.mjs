@@ -23,6 +23,18 @@ export function stripTier(name) {
   return String(name).replace(/\s*\(Tier [IVX]+\)$/, "");
 }
 
+/**
+ * Lista ostatnio użytych: nowy na początku, bez powtórzeń, najwyżej `limit` pozycji.
+ */
+export function pushRecent(recent = [], id, limit = 6) {
+  return [id, ...recent.filter((other) => other !== id)].slice(0, limit);
+}
+
+/** Przełącza ulubiony szablon (dodaje albo usuwa id). */
+export function toggleFavorite(favorites = [], id) {
+  return favorites.includes(id) ? favorites.filter((other) => other !== id) : [...favorites, id];
+}
+
 /** Usuwa polskie znaki i wielkość liter, żeby wyszukiwanie było odporne na pisownię. */
 function fold(text) {
   return String(text).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l").replace(/Ł/g, "L").toLowerCase();
@@ -31,11 +43,13 @@ function fold(text) {
 /**
  * Szablony widoczne w panelu.
  * @param {{name: string, tier: number, category: string, group: string}[]} entries
- * @param {{search?: string, category?: string, tiers?: Set<number>}} filter – category "all" albo id kategorii; pusty zbiór tierów = wszystkie
+ * @param {{search?: string, category?: string, tiers?: Set<number>, coreOnly?: boolean}} filter – category "all" albo id kategorii; pusty zbiór tierów = wszystkie;
+ *   coreOnly – tylko widok „Podstawowe” (wyszukiwanie zawsze przeszukuje wszystkie)
  */
-export function filterTemplates(entries, { search = "", category = "all", tiers = new Set() } = {}) {
+export function filterTemplates(entries, { search = "", category = "all", tiers = new Set(), coreOnly = false } = {}) {
   const words = fold(search).split(/\s+/).filter(Boolean);
   return entries.filter((entry) => {
+    if (coreOnly && !words.length && !entry.core) return false;
     if (category !== "all" && entry.category !== category) return false;
     if (tiers.size && !tiers.has(entry.tier)) return false;
     const haystack = fold(`${stripTier(entry.name)} ${entry.group ?? ""}`);
@@ -140,8 +154,10 @@ export function describeTemplate(source, flags = {}, { translate = (name) => nam
     : gearName(node.id))).filter(Boolean);
   const lores = (system.lores?.list ?? []).map(({ name, number }) => ({ lore: name, number }));
   const spells = (flags.spells ?? []).map(spellName);
+  // Moc magiczna: rozwinięcia tylko dla umiejętności, które aktor już ma
+  const boosts = Object.entries(flags.boost ?? {}).map(([name, advances]) => `${translate(name)} +${advances}`);
   const { pre, post } = affixesFor(affixMode, system.alterName ?? {});
-  return { characteristics, skills, talents, traits, trappings, lores, spells, pre, post, loreChoice: flags.loreChoice ?? null, chooseLore, chooseDeity };
+  return { characteristics, skills, talents, traits, trappings, lores, spells, boosts, pre, post, loreChoice: flags.loreChoice ?? null, chooseLore, chooseDeity, requiresMagic: flags.requires === "magic" };
 }
 
 /**

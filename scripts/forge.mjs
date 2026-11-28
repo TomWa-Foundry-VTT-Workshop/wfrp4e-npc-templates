@@ -3,9 +3,14 @@
  * i pokazuje szablony, które aktor już ma.
  */
 import { MODULE_ID, PACK_ID, t } from "./constants.mjs";
-import { displayName, displaySpecification, stackingMode, templateLayer, templateLayers } from "./apply.mjs";
+import { displayName, displaySpecification, stackingMode, templateBoosts, templateLayer, templateLayers } from "./apply.mjs";
 import { readStack } from "./stacking.mjs";
-import { CATEGORIES, describeTemplate, filterTemplates, projectCharacteristics, projectSkills, romanTier, stripTier, summarizeStack, uniqueTargets } from "./forge-model.mjs";
+import { CATEGORIES, describeTemplate, filterTemplates, projectCharacteristics, projectSkills, pushRecent, romanTier, stripTier, summarizeStack, toggleFavorite, uniqueTargets } from "./forge-model.mjs";
+
+/** Ustawienia klienta MG: widok listy, ulubione i ostatnio użyte szablony (id dokumentów kompendium). */
+const setting = (key, fallback) => {
+  try { return game.settings.get(MODULE_ID, key) ?? fallback; } catch { return fallback; }
+};
 
 const { ApplicationV2 } = foundry.applications.api;
 const escape = (text) => foundry.utils.escapeHTML(String(text ?? ""));
@@ -27,12 +32,14 @@ export function templateTier(item) {
 async function loadEntries() {
   const pack = game.packs.get(PACK_ID);
   if (!pack) return [];
-  const index = await pack.getIndex({ fields: [`flags.${MODULE_ID}.tier`, `flags.${MODULE_ID}.category`, "folder", "img"] });
+  const index = await pack.getIndex({ fields: [`flags.${MODULE_ID}.tier`, `flags.${MODULE_ID}.category`, `flags.${MODULE_ID}.core`, `flags.${MODULE_ID}.quick`, "folder", "img"] });
   return index.map((entry) => ({
     id: entry._id,
     name: entry.name,
     img: entry.img,
     tier: entry.flags?.[MODULE_ID]?.tier ?? 0,
+    core: entry.flags?.[MODULE_ID]?.core === true,
+    quick: entry.flags?.[MODULE_ID]?.quick ?? 0,
     category: entry.flags?.[MODULE_ID]?.category ?? "",
     group: pack.folders.get(entry.folder)?.name ?? "",
     sort: pack.folders.get(entry.folder)?.sort ?? 0
@@ -50,7 +57,9 @@ export class TemplateForge extends ApplicationV2 {
       select: TemplateForge.#onSelect,
       remove: TemplateForge.#onRemove,
       category: TemplateForge.#onCategory,
-      tier: TemplateForge.#onTier
+      tier: TemplateForge.#onTier,
+      favorite: TemplateForge.#onFavorite,
+      view: TemplateForge.#onView
     }
   };
 
@@ -92,7 +101,7 @@ export class TemplateForge extends ApplicationV2 {
     const root = document.createElement("div");
     root.className = "forge";
     const focused = actors.find((actor) => actor.uuid === this.focus) ?? actors[0];
-    root.innerHTML = `<div class="forge-browse">${this.#targetsHTML(tokens, actors, shared)}${this.#stackHTML(actors[0], actors.length - 1)}${this.#filtersHTML()}${this.#listHTML()}</div>
+    root.innerHTML = `<div class="forge-browse">${this.#targetsHTML(tokens, actors, shared)}${this.#stackHTML(actors[0], actors.length - 1)}${this.#quickHTML(actors.length)}${this.#shortcutsHTML()}${this.#filtersHTML()}${this.#listHTML()}</div>
       <div class="forge-side">${this.#currentHTML(focused, actors)}${this.#previewHTML(actors.length)}</div>`;
     return root;
   }
@@ -140,7 +149,10 @@ export class TemplateForge extends ApplicationV2 {
       return `<span class="forge-stat"><b>${escape(game.i18n.localize(abbrev[key] ?? key))}</b> ${value}${part}${next}</span>`;
     }).join("");
     const wounds = actor.system.status?.wounds;
-    const added = (preview?.system.skills.list ?? []).filter((entry) => !entry.group).map(({ name, advances }) => ({ name: displayName(name), advances }));
+    const added = [
+      ...(preview?.system.skills.list ?? []).filter((entry) => !entry.group).map(({ name, advances }) => ({ name: displayName(name), advances })),
+      ...templateBoosts(preview, actor)
+    ];
     const owned = actor.itemTypes.skill.map((skill) => ({
       name: skill.name,
       advances: skill.system.advances.value,
@@ -186,12 +198,40 @@ export class TemplateForge extends ApplicationV2 {
     return `<section class="forge-stack">${label}<div class="forge-chips">${chips}</div></section>`;
   }
 
+  /** Pasek „Wzmocnij”: szablony z flagą quick, jeden klik nakłada je na wszystkie cele. */
+  #quickHTML(targetCount) {
+    const quick = (this.#entries ?? []).filter((entry) => entry.quick).sort((a, b) => a.quick - b.quick);
+    if (!quick.length) return "";
+    const buttons = quick.map((entry) => `<button type="button" class="forge-boost tier-${entry.tier}" data-action="apply" data-entry-id="${entry.id}"
+      data-tooltip="${t("Forge.Quick.Tooltip", { template: escape(stripTier(entry.name)) })}" ${targetCount ? "" : "disabled"}>${tierPill(entry.tier)}${escape(stripTier(entry.name))}</button>`).join("");
+    return `<section class="forge-quickbar"><h4><i class="fa-solid fa-angles-up"></i> ${t("Forge.Quick.Title")}</h4><div class="forge-quick-buttons">${buttons}</div></section>`;
+  }
+
+  /** Ulubione i ostatnio użyte szablony: klik pokazuje podgląd, plus nakłada. */
+  #shortcutsHTML() {
+    const byId = new Map((this.#entries ?? []).map((entry) => [entry.id, entry]));
+    const chips = (ids) => ids.map((id) => byId.get(id)).filter(Boolean).map((entry) =>
+      `<span class="forge-chip tier-${entry.tier}">${tierPill(entry.tier)}<a data-action="select" data-entry-id="${entry.id}">${escape(stripTier(entry.name))}</a>
+        <a data-action="apply" data-entry-id="${entry.id}" data-tooltip="${t("Forge.ApplyQuick")}"><i class="fa-solid fa-plus"></i></a></span>`).join("");
+    const favorites = chips(setting("favorites", []));
+    const recent = chips(setting("recent", []));
+    if (!favorites && !recent) return "";
+    return `<section class="forge-shortcuts">
+      ${favorites ? `<div><h5><i class="fa-solid fa-star"></i> ${t("Forge.Favorites")}</h5><div class="forge-chips">${favorites}</div></div>` : ""}
+      ${recent ? `<div><h5><i class="fa-solid fa-clock-rotate-left"></i> ${t("Forge.Recent")}</h5><div class="forge-chips">${recent}</div></div>` : ""}
+    </section>`;
+  }
+
   #filtersHTML() {
+    const view = setting("forgeView", "core");
+    const views = ["core", "all"].map((id) =>
+      `<button type="button" data-action="view" data-view="${id}" class="${view === id ? "active" : ""}">${t(`Forge.View.${id}`)}</button>`).join("");
     const tabs = ["all", ...CATEGORIES].map((id) =>
       `<button type="button" data-action="category" data-category="${id}" class="${this.category === id ? "active" : ""}">${t(`Forge.Category.${id}`)}</button>`).join("");
     const tiers = [1, 2, 3, 4, 5].map((tier) =>
       `<button type="button" data-action="tier" data-tier="${tier}" class="tier-${tier} ${this.tiers.has(tier) ? "active" : ""}">${romanTier(tier)}</button>`).join("");
     return `<div class="forge-filters">
+      <nav class="forge-views" data-tooltip="${t("Forge.View.Hint")}">${views}</nav>
       <input type="search" name="forge-search" value="${escape(this.search)}" placeholder="${t("Forge.Search")}" autocomplete="off">
       <nav class="forge-tabs">${tabs}</nav>
       <div class="forge-tiers"><span>${t("Forge.Tier")}</span>${tiers}</div>
@@ -199,7 +239,8 @@ export class TemplateForge extends ApplicationV2 {
   }
 
   #listHTML() {
-    const entries = filterTemplates(this.#entries ?? [], { search: this.search, category: this.category, tiers: this.tiers });
+    const entries = filterTemplates(this.#entries ?? [], { search: this.search, category: this.category, tiers: this.tiers, coreOnly: setting("forgeView", "core") === "core" });
+    const favorites = new Set(setting("favorites", []));
     if (!entries.length) return `<ol class="forge-list"><li class="forge-empty">${t("Forge.NoResults")}</li></ol>`;
     const groups = new Map();
     for (const entry of [...entries].sort((a, b) => CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) || a.sort - b.sort)) {
@@ -209,6 +250,8 @@ export class TemplateForge extends ApplicationV2 {
     const rows = [...groups].map(([group, list]) => `<li class="forge-group">${escape(group)}</li>${list.map((entry) =>
       `<li class="forge-row ${this.selected === entry.id ? "selected" : ""}" data-action="select" data-entry-id="${entry.id}">
         <img src="${escape(entry.img)}" alt=""><span class="forge-name">${escape(stripTier(entry.name))}</span>${tierPill(entry.tier)}
+        <button type="button" class="forge-star ${favorites.has(entry.id) ? "active" : ""}" data-action="favorite" data-entry-id="${entry.id}"
+          data-tooltip="${t(favorites.has(entry.id) ? "Forge.Unfavorite" : "Forge.Favorite")}"><i class="fa-${favorites.has(entry.id) ? "solid" : "regular"} fa-star"></i></button>
         <button type="button" class="forge-quick" data-action="apply" data-entry-id="${entry.id}" data-tooltip="${t("Forge.ApplyQuick")}"><i class="fa-solid fa-plus"></i></button></li>`).join("")}`).join("");
     return `<ol class="forge-list">${rows}</ol>`;
   }
@@ -243,7 +286,8 @@ export class TemplateForge extends ApplicationV2 {
       <div class="forge-preview-body">
         <div class="forge-description">${template.system.description?.value ?? ""}</div>
         ${template.system.gmdescription?.value ? `<div class="forge-hint"><i class="fa-solid fa-lightbulb"></i> ${template.system.gmdescription.value}</div>` : ""}
-        ${characteristics}${section("Skills", data.skills)}${section("Talents", data.talents)}${section("Traits", data.traits)}
+        ${data.requiresMagic ? `<p class="forge-hint"><i class="fa-solid fa-wand-sparkles"></i> ${t("Forge.Preview.RequiresMagic")}</p>` : ""}
+        ${characteristics}${section("Skills", data.skills)}${section("Boost", data.boosts)}${section("Talents", data.talents)}${section("Traits", data.traits)}
         ${section("Magic", magic)}${section("Spells", data.spells)}${section("Trappings", data.trappings)}${section("Name", title)}
       </div>
       <footer><button type="button" data-action="apply" data-entry-id="${template.id}" ${targetCount ? "" : "disabled"}>
@@ -261,8 +305,27 @@ export class TemplateForge extends ApplicationV2 {
     if (!actors.length) return ui.notifications.warn(t("Forge.NoTargets"));
     const template = await game.packs.get(PACK_ID).getDocument(target.dataset.entryId);
     // Po kolei, żeby okna wyboru systemu (broń, talent) nie otwierały się wszystkie naraz
-    for (const actor of actors) await actor.createEmbeddedDocuments("Item", [template.toObject()]);
-    ui.notifications.info(t("Forge.Applied", { template: stripTier(template.name), count: actors.length }));
+    let applied = 0;
+    for (const actor of actors) {
+      const created = await actor.createEmbeddedDocuments("Item", [template.toObject()]);
+      if (created?.length) applied++;
+    }
+    await game.settings.set(MODULE_ID, "recent", pushRecent(setting("recent", []), template.id));
+    // Szablony z wyborem tradycji albo bóstwa powstają dopiero po oknie wyboru; brak tylko przy odmowie Mocy magicznej
+    const refused = !applied && template.flags?.[MODULE_ID]?.requires;
+    if (!refused) ui.notifications.info(t("Forge.Applied", { template: stripTier(template.name), count: applied || actors.length }));
+    this.render();
+  }
+
+  static async #onFavorite(event, target) {
+    event.stopPropagation();
+    await game.settings.set(MODULE_ID, "favorites", toggleFavorite(setting("favorites", []), target.dataset.entryId));
+    this.render();
+  }
+
+  static async #onView(_event, target) {
+    await game.settings.set(MODULE_ID, "forgeView", target.dataset.view);
+    this.render();
   }
 
   /** Zdejmuje szablon ze wszystkich celów, tak jak nakładanie działa na wszystkie zaznaczone tokeny. */

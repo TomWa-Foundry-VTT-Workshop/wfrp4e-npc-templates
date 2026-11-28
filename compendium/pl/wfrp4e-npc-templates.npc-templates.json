@@ -16,6 +16,7 @@
     "Threat Level": "Poziom zagrożenia",
     "Strength": "Siła",
     "Bane of Heroes": "Zguba bohaterów",
+    "Magical Power": "Moc magiczna",
     "Traits": "Cechy",
     "Body": "Ciało",
     "Nature": "Natura",
@@ -527,6 +528,21 @@
       "description": "<p>Tam, gdzie przejdzie, mapy trzeba rysować od nowa.</p>",
       "gmdescription": "<p>Dla stołu, który przestał się bać walk; może zakończyć kampanię. Tylko z ostrzeżeniem.</p>"
     },
+    "Adept Mage (Tier II)": {
+      "name": "Wprawny mag (Tier II)",
+      "description": "<p>Czary przychodzą mu teraz łatwiej, a pogarda jeszcze łatwiej.</p>",
+      "gmdescription": "<p>Wzmacnia magię, którą postać już ma: Splatanie i Język (Magiczny) +10, bez nowego wiatru i czarów. Wymaga Splatania u aktora.</p>"
+    },
+    "Mighty Mage (Tier III)": {
+      "name": "Potężny mag (Tier III)",
+      "description": "<p>Wiatry naginają się ku niemu, zanim zdąży poprosić.</p>",
+      "gmdescription": "<p>Czarownik, którym drużyna musi się zająć najpierw. Łączy się z Bossem; czary udają się znacznie częściej.</p>"
+    },
+    "Archmage (Tier IV)": {
+      "name": "Arcymag (Tier IV)",
+      "description": "<p>Czaruje w środku walki tak spokojnie jak przy pulpicie.</p>",
+      "gmdescription": "<p>Mag na finał: czaruje w zwarciu (Mag Bitewny), a jego ataki są magiczne. Z Legendą na złoczyńcę kampanii.</p>"
+    },
     "Mighty (Tier II)": {
       "name": "Silny (Tier II)",
       "description": "<p>Każdy cios spada jak walący się strop.</p>",
@@ -951,6 +967,11 @@
       "name": "Rybak (Tier I)",
       "description": "<p>Cierpliwy, ogorzały i chętnie opowie o tej, która mu uciekła.</p>",
       "gmdescription": "<p>Rybak znad rzeki albo wybrzeża. Do nadrzecznych wsi i scen na łodziach.</p>"
+    },
+    "Boatman (Tier I)": {
+      "name": "Flisak (Tier I)",
+      "description": "<p>Zna każdą mieliznę i każdego poborcę myta, a także to, którego da się przekupić.</p>",
+      "gmdescription": "<p>Flisak, który prowadzi barki i bije się po chamsku bosakiem. Do podróży rzeką i komór celnych.</p>"
     },
     "Sigmar's Faithful (Tier I)": {
       "name": "Wierny Sigmara (Tier I)",

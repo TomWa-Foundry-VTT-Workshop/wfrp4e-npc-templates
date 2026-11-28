@@ -50,6 +50,9 @@ export const HINTS = {
   "bane/unkillable": ["Foe that must be beaten with a plan, not damage alone. Give the party fire or magic.", "Przeciwnik do pokonania planem, nie samymi obrażeniami. Daj drużynie ogień albo magię."],
   "bane/scourge": ["Huge rampaging monster that terrorises a region. Best alone, for a whole adventure.", "Ogromny potwór, który pustoszy okolicę. Najlepiej sam, na całą przygodę."],
   "bane/spell-breaker": ["Counter for parties that rely on magic. Use sparingly; it shuts down the wizard.", "Odpowiedź na drużyny polegające na magii. Używaj oszczędnie; wyłącza maga."],
+  "magic-power/adept-mage": ["Makes a caster better at the magic it already has: Channelling and Language (Magick) +10, no new Wind or spells. Needs Channelling on the actor.", "Wzmacnia magię, którą postać już ma: Splatanie i Język (Magiczny) +10, bez nowego wiatru i czarów. Wymaga Splatania u aktora."],
+  "magic-power/mighty-mage": ["A caster the party must deal with first. Stacks with Boss; spells land far more often.", "Czarownik, którym drużyna musi się zająć najpierw. Łączy się z Bossem; czary udają się znacznie częściej."],
+  "magic-power/archmage": ["A finale caster: casts while engaged (War Wizard) and its attacks are magical. Pair with Legendary for a campaign villain.", "Mag na finał: czaruje w zwarciu (Mag Bitewny), a jego ataki są magiczne. Z Legendą na złoczyńcę kampanii."],
   "bane/doom-incarnate": ["For a table that has stopped fearing fights; can end a campaign. Use only with warning.", "Dla stołu, który przestał się bać walk; może zakończyć kampanię. Tylko z ostrzeżeniem."],
   // Cechy – ciało
   "body/mighty": ["Hits much harder. For brutes, ogres and big beasts; pairs with Thug.", "Bije dużo mocniej. Do osiłków, ogrów i dużych bestii; łącz z Osiłkiem."],
@@ -193,6 +196,7 @@ export const HINTS = {
   "origins/estalian": ["Background for an Estalian, proud fencer. Add to duellists and traders.", "Tło dla Estalijczyka, dumnego szermierza. Dodaj do pojedynkowiczów i kupców."],
   "origins/norscan": ["Background for a Norscan raider or trader. Add to reavers and warriors.", "Tło dla norskiego łupieżcy albo kupca. Dodaj do łupieżców i wojowników."],
   // Tło – fach
+  "trades/boatman": ["River boatman who poles barges and fights dirty with a boat hook. For river journeys and toll stations.", "Flisak, który prowadzi barki i bije się po chamsku bosakiem. Do podróży rzeką i komór celnych."],
   "trades/innkeeper": ["Tavern keeper who hears everything. A source of rumours.", "Karczmarz, który wszystko słyszy. Źródło plotek."],
   "trades/blacksmith": ["Strong smith. A townsperson who can fight if pushed.", "Silny kowal. Mieszczanin, który w razie potrzeby stanie do walki."],
   "trades/farmer": ["Peasant from the fields. For villages and angry mobs.", "Chłop z pola. Do wsi i rozwścieczonego tłumu."],
