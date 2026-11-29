@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.1
+- **New name: WFRP4e – Enemy Forge** (Polish: Kuźnia przeciwnika). The module id stays `wfrp4e-npc-templates`, so installs, settings and templates on actors keep working. The compendium is now "WFRP4e: Enemy Forge Templates".
+- **WFRP4e Core Rulebook notice.** The GM gets a warning when the `wfrp4e-core` module is not active: without it, templates only change characteristics and add no talents, skills or gear. The README says the same up front.
+- The repository moved to the TomWa Foundry VTT Workshop organisation on GitHub. Old links redirect, so updates keep working.
+- New README with screenshots.
+- Fixed a typo in the Polish description of Adept Mage.
+
 ## 0.9.0
 - **Divine Power:** Devout Priest, Zealous Priest and Divine Champion strengthen the faith a priest already has (Pray, Willpower, Fellowship, Holy Visions, Impassioned Zeal; Iron Will, Pure Soul and Ward for the Divine Champion). No new god or miracles. Not applied to actors without faith (no Pray, prayers, Bless or Invoke). Own layer, so they stack with Boss and Legendary.
 - **Seasoned**, a new threat level between Cannon Fodder and Elite, also on the Boost bar.
