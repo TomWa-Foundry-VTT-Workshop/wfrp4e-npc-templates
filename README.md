@@ -1,14 +1,24 @@
-# WFRP4e – NPC Templates (`wfrp4e-npc-templates`)
+# WFRP4e – Enemy Forge (`wfrp4e-npc-templates`)
 
 **English** | [Polski](README.pl.md)
 
-Ready-made templates for WFRP4e: drag a rank or a quirk onto an actor to change its characteristics, skills, talents and gear.
+**Make any enemy tougher, or give an NPC a profession, in one click.** Select a goblin, click Boss, and it is the one in charge. Select a nameless guard, click Watchman, and it has the skills, talents and gear of the job. 178 templates stack on any actor, and the Enemy Forge shows what each one does before you apply it.
 
-Requires **Foundry VTT v14**, the **WFRP4e** system **10.0+** and the **WFRP4e Core Rulebook** module, which supplies the talents, skills and gear.
+![The Enemy Forge with a template preview](docs/screenshots/forge-preview.png)
+
+> [!IMPORTANT]
+> **Requires the WFRP4e Core Rulebook module (`wfrp4e-core`)**, the official paid content from Cubicle 7, installed and active in the world. The templates take their talents, skills and gear from its compendium. **Without it, templates only change characteristics: no talents, skills or gear are added.** The module warns the GM when it is missing.
+>
+> Also needs **Foundry VTT v14** and the **WFRP4e** system **10.0+**.
+
+| | |
+|---|---|
+| ![Boost bar, favourites and the Essentials view](docs/screenshots/forge-boost.png) | ![New NPC from the Actors Directory](docs/screenshots/new-npc.png) |
+| ![Applied templates on the actor sheet](docs/screenshots/sheet-templates.png) | ![GM-only token badge](docs/screenshots/token-badge.png) |
 
 ## What's inside
 
-The **WFRP4e: NPC Templates** compendium is built for making enemies quickly. Drop templates onto any actor and combine them: Goblin plus Shaman makes a goblin shaman, and Goblin plus Warlord plus Elite makes the one in charge.
+The **WFRP4e: Enemy Forge Templates** compendium is built for making enemies quickly. Drop templates onto any actor and combine them: Goblin plus Shaman makes a goblin shaman, and Goblin plus Warlord plus Elite makes the one in charge.
 
 | Folder | The question it answers | How many to use |
 |---|---|---|

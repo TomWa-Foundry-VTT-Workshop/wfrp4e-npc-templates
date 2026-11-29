@@ -1,6 +1,6 @@
 {
   "WFRP4E_TEMPLATES": {
-    "Title": "NPC Templates",
+    "Title": "Kuźnia przeciwnika",
     "Specialisations": {
       "Alcohol": "Alkohol",
       "Beasts": "Bestie",
@@ -69,7 +69,8 @@
     "Notifications": {
       "Skipped": "{template}: tych pozycji nie ma w aktywnych kompendiach, więc nie zostały dodane: {items}",
       "NoMagic": "{template}: {actor} nie ma magii (brak Splatania, czarów i cechy Rzucanie Czarów), więc szablonu nie nałożono.",
-      "NoFaith": "{template}: {actor} nie ma wiary (brak Modlitwy, modlitw oraz talentów Błogosławieństwo/Inwokacja), więc szablonu nie nałożono."
+      "NoFaith": "{template}: {actor} nie ma wiary (brak Modlitwy, modlitw oraz talentów Błogosławieństwo/Inwokacja), więc szablonu nie nałożono.",
+      "NoCore": "Kuźnia przeciwnika wymaga modułu WFRP4e Core Rulebook (wfrp4e-core). Bez niego szablony nie dodają talentów, umiejętności ani wyposażenia. Zainstaluj go i włącz w tym świecie."
     },
     "Forge": {
       "Title": "Kuźnia przeciwnika",

@@ -225,7 +225,7 @@ export function buildAll({ archetypes, humanGroups = [], roleGroups = [], tierGr
   if (listed.length) throw new Error(`Lista podstawowych albo szybkich wskazuje nieistniejące szablony: ${listed.join(", ")}`);
 
   const translation = {
-    label: "Szablony NPC",
+    label: "Kuźnia przeciwnika: szablony",
     mapping: { description: "system.description.value", gmdescription: "system.gmdescription.value", pre: "system.alterName.pre", post: "system.alterName.post" },
     folders: folderNames,
     entries

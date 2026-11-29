@@ -1,6 +1,6 @@
 {
   "WFRP4E_TEMPLATES": {
-    "Title": "NPC Templates",
+    "Title": "Enemy Forge",
     "Specialisations": {
       "Alcohol": "Alcohol",
       "Beasts": "Beasts",
@@ -69,7 +69,8 @@
     "Notifications": {
       "Skipped": "{template}: not available in your active compendiums, so not added: {items}",
       "NoMagic": "{template}: {actor} has no magic (no Channelling, spells or Spellcaster), so the template was not applied.",
-      "NoFaith": "{template}: {actor} has no faith (no Pray, prayers or Bless/Invoke), so the template was not applied."
+      "NoFaith": "{template}: {actor} has no faith (no Pray, prayers or Bless/Invoke), so the template was not applied.",
+      "NoCore": "Enemy Forge needs the WFRP4e Core Rulebook module (wfrp4e-core). Without it, templates do not add talents, skills or gear. Install and activate it in this world."
     },
     "Forge": {
       "Title": "Enemy Forge",

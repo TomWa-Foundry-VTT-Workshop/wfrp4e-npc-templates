@@ -1,5 +1,5 @@
 /**
- * WFRP4e – NPC Templates
+ * WFRP4e – Enemy Forge (dawniej NPC Templates)
  * Kompendium gotowych szablonów oraz dopasowanie ich do aktywnego tłumaczenia.
  */
 import { I18N, MODULE_ID, PACK_ID, log } from "./constants.mjs";
@@ -91,5 +91,9 @@ for (const hook of ["updateActor", "updateItem", "createItem", "deleteItem"]) Ho
 
 Hooks.once("ready", async () => {
   await loadNames();
+  // Bez kompendium podręcznika głównego szablony nie mają skąd wziąć talentów, umiejętności i wyposażenia
+  if (game.user.isGM && !game.modules.get("wfrp4e-core")?.active) {
+    ui.notifications.warn(`${I18N}.Notifications.NoCore`, { localize: true, permanent: true });
+  }
   log.info("ready");
 });

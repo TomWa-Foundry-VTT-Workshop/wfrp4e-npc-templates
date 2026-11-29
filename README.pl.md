@@ -1,14 +1,24 @@
-# WFRP4e – NPC Templates (`wfrp4e-npc-templates`)
+# WFRP4e – Enemy Forge / Kuźnia przeciwnika (`wfrp4e-npc-templates`)
 
 [English](README.md) | **Polski**
 
-Gotowe szablony do WFRP4e: przeciągasz stopień albo nakładkę na aktora, a ten dostaje nowe cechy, umiejętności, talenty i wyposażenie.
+**Jednym kliknięciem robisz mocniejszego przeciwnika albo dajesz NPC fach.** Zaznaczasz goblina, klikasz Bossa i masz tego, który tu rządzi. Zaznaczasz bezimiennego strażnika, klikasz Strażnika i ma umiejętności, talenty i wyposażenie z tego fachu. 178 szablonów łączy się na dowolnym aktorze, a Kuźnia przeciwnika pokazuje, co każdy daje, zanim go nałożysz.
 
-Wymaga **Foundry VTT v14**, systemu **WFRP4e** w wersji **10.0+** i modułu **WFRP4e Core Rulebook**, z którego pochodzą talenty, umiejętności i wyposażenie. Polskie nazwy wymagają modułu **Babele** i polskiego tłumaczenia systemu.
+![Kuźnia przeciwnika z podglądem szablonu](docs/screenshots/forge-preview.png)
+
+> [!IMPORTANT]
+> **Wymaga modułu WFRP4e Core Rulebook (`wfrp4e-core`)**, oficjalnej płatnej zawartości od Cubicle 7, zainstalowanego i włączonego w świecie. Szablony biorą talenty, umiejętności i wyposażenie z jego kompendium. **Bez niego szablony zmieniają tylko cechy: talenty, umiejętności i wyposażenie się nie dodają.** Moduł ostrzega MG, gdy go brakuje.
+>
+> Potrzebne są też **Foundry VTT v14** i system **WFRP4e** w wersji **10.0+**. Polskie nazwy wymagają modułu **Babele** i polskiego tłumaczenia systemu.
+
+| | |
+|---|---|
+| ![Pasek Wzmocnij, ulubione i widok Podstawowe](docs/screenshots/forge-boost.png) | ![Nowy NPC z Katalogu aktorów](docs/screenshots/new-npc.png) |
+| ![Nałożone szablony na karcie aktora](docs/screenshots/sheet-templates.png) | ![Odznaka tokena widoczna tylko dla MG](docs/screenshots/token-badge.png) |
 
 ## Co jest w środku
 
-Kompendium **WFRP4e: NPC Templates** służy do szybkiego robienia przeciwników. Przeciągasz szablony na dowolnego aktora i łączysz je: Goblin + Szaman to szaman goblinów, a Goblin + Wódz + Elita to ten, który tu rządzi.
+Kompendium **Kuźnia przeciwnika: szablony** służy do szybkiego robienia przeciwników. Przeciągasz szablony na dowolnego aktora i łączysz je: Goblin + Szaman to szaman goblinów, a Goblin + Wódz + Elita to ten, który tu rządzi.
 
 | Folder | Pytanie | Ile nakładać |
 |---|---|---|
