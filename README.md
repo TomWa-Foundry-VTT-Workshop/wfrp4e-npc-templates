@@ -13,9 +13,9 @@ The **WFRP4e: NPC Templates** compendium is built for making enemies quickly. Dr
 | Folder | The question it answers | How many to use |
 |---|---|---|
 | **Roles** (30) | Who is it in the group? | one |
-| **Threat Level** (11) | How dangerous is it? | one, plus Bane of Heroes for a real boss |
+| **Threat Level** (18) | How dangerous is it? | one, plus Bane of Heroes, Magical Power or Divine Power |
 | **Traits** (64) | What is special about it? | any number |
-| **People** (83) | Do you need a ready human from scratch? | one rank, plus any background |
+| **People** (66) | Do you need a ready human from scratch? | one rank, plus any background |
 
 **Roles** work on any race and add themselves to the name, for example "Goblin (Shaman)".
 
@@ -27,31 +27,31 @@ The **WFRP4e: NPC Templates** compendium is built for making enemies quickly. Dr
 
 Casters get a fixed set of memorised spells with no selection windows. The Sorcerer asks you to pick a Lore.
 
-**Threat Level:** Cannon Fodder, Grizzled, Elite, Boss, Legendary and six very strong Bane of Heroes templates.
+**Threat Level:** Cannon Fodder, Grizzled, Seasoned, Elite, Boss, Legendary, six very strong Bane of Heroes templates, three Magical Power templates and three Divine Power templates.
 
 **Power tiers:** every template name ends with a tier from **Tier I** (cosmetic or a weakness) to **Tier V** (campaign finale), for example "Boss (Tier IV)". The tier says how much more dangerous in combat a template makes the actor. Criteria and a short reason for each template are in [docs/power-tiers.md](docs/power-tiers.md) (Polish).
 
 **Traits:** Body, Nature, Powers, Taint, Undeath and Weaknesses.
 
-**People:** 12 archetypes of 4 ranks each, with Origins, Walks of Life, Faith and Reputation for background.
+**People:** 12 archetypes of 4 ranks each, with Walks of Life (with starter gear) and Reputation for background.
 
 Items missing from your active compendiums are skipped, and a notice says what was left out. Talents from add-on books are optional and are skipped silently.
 
-Each rank already includes the lower ones, so give an actor one rank.
+Each rank already includes the lower ones along its path, so give an actor one rank.
 
 ## How to use it
 
-**Enemy Forge (GM).** Select one or more tokens, open the token HUD and click the hammer. The panel lists every template with search, categories and a tier filter. Click a template to preview what it gives: characteristics, skills, talents, creature traits, magic, trappings and choices. Apply it to all selected tokens with the button under the preview or with + on the row, and click × on an applied one to remove it from all of them. Linked tokens that share an actor change together, and the panel warns about that.
+**Enemy Forge (GM).** Select one or more tokens and click the hammer on the token HUD, or open the Forge from the **Actor Directory** header and use **New NPC** to create a base species actor from scratch (with optional template applied immediately). The panel lists every template with search, categories and a tier filter. Click a template to preview what it gives: characteristics, skills, talents, creature traits, magic, trappings and choices. Apply it to all targets with the button under the preview or with + on the row, and click × on an applied one to remove it from all of them. Linked tokens that share an actor change together, and the panel warns about that.
 
 **GM-only badge.** A token with templates shows a small badge with its highest tier, for example "IV ·2" for two templates. Hovering over the token lists them. Only the GM's screen draws this, so players never see it. By default the name gets only titles such as "Sergeant", not roles in brackets; the **Titles in actor names** setting changes that.
 
-**Current values.** The right side of the Forge shows the selected token's characteristics (with the part that comes from templates), Wounds, skill advances, talents and creature traits. With several targets, pick which one to show. When you preview a template, characteristics and skills also show the value after applying it.
+**Current values.** The right side of the Forge shows the selected target's characteristics (with the part that comes from templates), Wounds, skill advances, talents and creature traits. With several targets, pick which one to show. When you preview a template, characteristics (including bonuses from creature traits such as Elite or Tough) and skills also show the value after applying it.
 
-**Stacking templates.** The **Stacking templates** setting decides how several templates on one actor combine. **Layers** (the default): a role, a threat level, a rank, each group of traits and each background add up, but two templates from the same layer take the highest value. Warlord WS +10 and Boss WS +10 give WS +20, while Boss WS +10 and Legendary WS +20 give WS +20. Penalties always add up. **Add up**: everything adds. **Highest value**: only the strongest bonus and the strongest penalty count. The same goes for skill advances, talent ranks and creature traits. A skill or creature trait that two templates need stays until the last of them is removed.
+**Stacking templates.** The **Stacking templates** setting decides how several templates on one actor combine. **Layers** (the default): a role, a threat level, a rank, each group of traits and each background add up, but two templates from the same layer take the highest value. Warlord WS +10 and Boss WS +20 give WS +30, while Boss WS +20 and Legendary WS +20 give WS +20. Penalties always add up. **Add up**: everything adds. **Highest value**: only the strongest bonus and the strongest penalty count. The same goes for skill advances, talent ranks and creature traits. A skill or creature trait that two templates need stays until the last of them is removed.
 
-**Boost bar, favourites and Essentials.** The top of the Forge has a **Boost** bar: Elite, Boss and Legendary, and the three Magical Power templates, applied to all selected tokens with one click. Star a template to keep it under **Favourites**; the last six applied show under **Recently used**. The list opens in the **Essentials** view, the ~50 templates needed most often (threat levels, monster roles, a few traits and the first two ranks of every profession); **All** shows the rest, and searching always looks through all of them.
+**Boost bar, favourites and Essentials.** The top of the Forge has a **Boost** bar: Seasoned, Elite, Boss and Legendary, and the three Magical Power templates, applied to all targets with one click. Star a template to keep it under **Favourites**; the last six applied show under **Recently used**. The list opens in the **Essentials** view, the ~60 templates needed most often (threat levels, monster roles, a few traits, the first two ranks of every profession and key townsfolk trades); **All** shows the rest, and searching always looks through all of them.
 
-**Magical Power.** Adept Mage, Mighty Mage and Archmage make a caster better at the magic it already has: every Channelling it owns (any Wind, Dhar, Waaagh!) and Language (Magick) gain advances, plus Willpower, Intelligence, Aethyric Attunement, Instinctive Diction and, for the Archmage, War Wizard and Magical. They add no new Wind, Lore or spells, and they are not applied to an actor without magic. They have their own layer, so they stack with Boss or Legendary.
+**Magical Power and Divine Power.** Adept Mage, Mighty Mage and Archmage make a caster better at the magic it already has: every Channelling it owns (any Wind, Dhar, Waaagh!) and Language (Magick) gain advances, plus Willpower, Intelligence, Aethyric Attunement, Instinctive Diction and, for the Archmage, War Wizard and Magical. They add no new Wind, Lore or spells, and they are not applied to an actor without magic. Devout Priest, Zealous Priest and Divine Champion strengthen Pray, Willpower and Fellowship in the same way for actors who already have Pray, prayers or Bless/Invoke. Both groups have their own layers, so they stack with Boss or Legendary.
 
 **GM hints.** Every template has a short GM note on what it is for and what it pairs with. It shows in the Forge preview and in the template's GM description.
 

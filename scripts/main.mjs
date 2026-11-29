@@ -5,7 +5,7 @@
 import { I18N, MODULE_ID, PACK_ID, log } from "./constants.mjs";
 import { checkTemplates, installApplyHooks, installCharacteristicStacking, loadNames } from "./apply.mjs";
 import { installTooltipCleanup, onHoverToken, updateActorBadges, updateBadge } from "./badge.mjs";
-import { addHudButton, refreshForge } from "./forge.mjs";
+import { addDirectoryButton, addHudButton, clearForgeActor, refreshForge } from "./forge.mjs";
 
 /** Języki z gotowym tłumaczeniem kompendium (katalogi compendium/<kod>). */
 const COMPENDIUM_LANGUAGES = ["pl"];
@@ -68,10 +68,14 @@ function onStackingChange() {
 
 /* Kuźnia przeciwnika i odznaka MG */
 Hooks.on("renderTokenHUD", addHudButton);
+Hooks.on("renderActorDirectory", addDirectoryButton);
 Hooks.on("drawToken", updateBadge);
 Hooks.on("refreshToken", updateBadge);
 Hooks.on("hoverToken", onHoverToken);
-Hooks.on("controlToken", refreshForge);
+Hooks.on("controlToken", (_token, controlled) => {
+  if (controlled) clearForgeActor();
+  refreshForge();
+});
 
 /** Szablon dodany albo usunięty: odznaki tokenów aktora i otwarty panel. */
 function onTemplateChange(item) {

@@ -13,9 +13,9 @@ Kompendium **WFRP4e: NPC Templates** służy do szybkiego robienia przeciwników
 | Folder | Pytanie | Ile nakładać |
 |---|---|---|
 | **Role** (30) | Kim jest w grupie? | jedną |
-| **Poziom zagrożenia** (11) | Jak jest groźny? | jeden, a dla prawdziwego bossa także Zgubę bohaterów |
+| **Poziom zagrożenia** (18) | Jak jest groźny? | jeden, plus Zguba bohaterów, Moc magiczna albo Moc wiary |
 | **Cechy** (64) | Co ma w sobie szczególnego? | dowolnie |
-| **Ludzie** (83) | Potrzebujesz gotowego człowieka od zera? | jeden stopień i dowolne tło |
+| **Ludzie** (66) | Potrzebujesz gotowego człowieka od zera? | jeden stopień i dowolne tło |
 
 **Role** działają na każdej rasie i dopisują się do imienia, np. „Goblin (Szaman)”.
 
@@ -27,31 +27,31 @@ Kompendium **WFRP4e: NPC Templates** służy do szybkiego robienia przeciwników
 
 Rzucający czary dostają stały zestaw zapamiętanych zaklęć, bez okien wyboru. Czarownik pyta o tradycję.
 
-**Poziom zagrożenia:** Mięso armatnie, Weteran, Elita, Boss, Legenda i sześć bardzo mocnych szablonów Zguby bohaterów.
+**Poziom zagrożenia:** Mięso armatnie, Stary wyga, Zaprawiony, Elita, Boss, Legenda, sześć bardzo mocnych szablonów Zguby bohaterów, trzy szablony Mocy magicznej oraz trzy szablony Mocy wiary.
 
 **Tiery siły:** każda nazwa szablonu kończy się tierem od **Tier I** (kosmetyka lub słabość) do **Tier V** (finał kampanii), np. „Boss (Tier IV)”. Tier mówi, o ile groźniejszy w walce staje się aktor po nałożeniu szablonu. Kryteria i krótkie uzasadnienie każdego szablonu są w [docs/power-tiers.md](docs/power-tiers.md).
 
 **Cechy:** Ciało, Natura, Moce, Skażenie, Nieumarłość i Słabości.
 
-**Ludzie:** 12 archetypów po 4 stopnie oraz Pochodzenie, Fach, Wiara i Pozycja jako tło.
+**Ludzie:** 12 archetypów po 4 stopnie oraz Fach (z podstawowym ekwipunkiem) i Pozycja jako tło.
 
 Pozycje, których nie ma w aktywnych kompendiach, są pomijane, a komunikat podaje, czego zabrakło. Talenty z dodatków są opcjonalne, więc pomijają się bez komunikatu.
 
-Każdy stopień zawiera już niższe, więc nakładaj na aktora jeden stopień.
+Każdy stopień zawiera już niższe w swojej ścieżce, więc nakładaj na aktora jeden stopień.
 
 ## Jak używać
 
-**Kuźnia przeciwnika (MG).** Zaznacz jeden albo kilka tokenów, otwórz HUD tokena i kliknij młotek. Panel pokazuje wszystkie szablony z wyszukiwarką, kategoriami i filtrem tierów. Kliknięcie szablonu pokazuje podgląd tego, co daje: cechy, umiejętności, talenty, cechy stworzeń, magię, wyposażenie i wybory. Przycisk pod podglądem albo + przy wierszu nakłada go na wszystkie zaznaczone tokeny, a × przy nałożonym zdejmuje go ze wszystkich. Tokeny połączone z tym samym aktorem zmieniają się razem i panel o tym ostrzega.
+**Kuźnia przeciwnika (MG).** Zaznacz jeden albo kilka tokenów i kliknij młotek w HUD-zie tokena, albo otwórz Kuźnię z nagłówka **Katalogu Aktorów** i użyj przycisku **Nowy NPC**, żeby stworzyć bazową postać wybranej rasy od zera (z opcją natychmiastowego nałożenia wybranego szablonu). Panel pokazuje wszystkie szablony z wyszukiwarką, kategoriami i filtrem tierów. Kliknięcie szablonu pokazuje podgląd tego, co daje: cechy, umiejętności, talenty, cechy stworzeń, magię, wyposażenie i wybory. Przycisk pod podglądem albo + przy wierszu nakłada go na wszystkie cele, a × przy nałożonym zdejmuje go ze wszystkich. Tokeny połączone z tym samym aktorem zmieniają się razem i panel o tym ostrzega.
 
 **Odznaka widoczna tylko dla MG.** Token z szablonami ma małą odznakę z najwyższym tierem, np. „IV ·2” dla dwóch szablonów. Po najechaniu na token widać ich listę. Rysuje ją tylko ekran MG, więc gracze jej nie widzą. Domyślnie do imienia trafiają tylko tytuły, np. „Sierżant”, a nie role w nawiasie; zmienia to ustawienie **Dopiski w imieniu aktora**.
 
-**Obecne wartości.** Prawa strona Kuźni pokazuje cechy wybranego tokena (z częścią pochodzącą z szablonów), Żywotność, rozwinięcia umiejętności, talenty i cechy stworzeń. Przy kilku celach wybierasz, który pokazać. Przy podglądzie szablonu cechy i umiejętności pokazują też wartość po jego nałożeniu.
+**Obecne wartości.** Prawa strona Kuźni pokazuje cechy wybranego celu (z częścią pochodzącą z szablonów), Żywotność, rozwinięcia umiejętności, talenty i cechy stworzeń. Przy kilku celach wybierasz, który pokazać. Przy podglądzie szablonu cechy (wraz z premiami z cech stworzeń, takich jak Elita czy Tough) i umiejętności pokazują też wartość po jego nałożeniu.
 
-**Łączenie szablonów.** Ustawienie **Łączenie szablonów** decyduje, jak łączy się kilka szablonów na jednym aktorze. **Warstwy** (domyślnie): rola, poziom zagrożenia, stopień, każda grupa cech i każde tło się sumują, ale dwa szablony z tej samej warstwy biorą najwyższą wartość. Wódz z WW +10 i Boss z WW +10 dają WW +20, a Boss z WW +10 i Legenda z WW +20 dają WW +20. Kary zawsze się sumują. **Sumowanie**: wszystko się dodaje. **Najwyższa wartość**: liczy się tylko najsilniejsza premia i najsilniejsza kara. Tak samo działają rozwinięcia umiejętności, wykupienia talentów i cechy stworzeń. Umiejętność albo cecha stworzenia, której potrzebują dwa szablony, zostaje do zdjęcia ostatniego z nich.
+**Łączenie szablonów.** Ustawienie **Łączenie szablonów** decyduje, jak łączy się kilka szablonów na jednym aktorze. **Warstwy** (domyślnie): rola, poziom zagrożenia, stopień, każda grupa cech i każde tło się sumują, ale dwa szablony z tej samej warstwy biorą najwyższą wartość. Wódz z WW +10 i Boss z WW +20 dają WW +30, a Boss z WW +20 i Legenda z WW +20 dają WW +20. Kary zawsze się sumują. **Sumowanie**: wszystko się dodaje. **Najwyższa wartość**: liczy się tylko najsilniejsza premia i najsilniejsza kara. Tak samo działają rozwinięcia umiejętności, wykupienia talentów i cechy stworzeń. Umiejętność albo cecha stworzenia, której potrzebują dwa szablony, zostaje do zdjęcia ostatniego z nich.
 
-**Pasek „Wzmocnij”, ulubione i widok podstawowy.** Na górze Kuźni jest pasek **Wzmocnij**: Elita, Boss i Legenda oraz trzy szablony Mocy magicznej, nakładane jednym kliknięciem na wszystkie zaznaczone tokeny. Gwiazdka przy szablonie dodaje go do **Ulubionych**, a sześć ostatnio nałożonych widać w **Ostatnio użytych**. Lista otwiera się w widoku **Podstawowe**: około 50 najczęściej potrzebnych szablonów (poziomy zagrożenia, role potworów, kilka cech i dwa pierwsze stopnie każdego fachu). **Wszystkie** pokazuje resztę, a wyszukiwanie zawsze przeszukuje wszystkie.
+**Pasek „Wzmocnij”, ulubione i widok podstawowy.** Na górze Kuźni jest pasek **Wzmocnij**: Zaprawiony, Elita, Boss i Legenda oraz trzy szablony Mocy magicznej, nakładane jednym kliknięciem na wszystkie cele. Gwiazdka przy szablonie dodaje go do **Ulubionych**, a sześć ostatnio nałożonych widać w **Ostatnio użytych**. Lista otwiera się w widoku **Podstawowe**: około 60 najczęściej potrzebnych szablonów (poziomy zagrożenia, role potworów, kilka cech, dwa pierwsze stopnie każdego archetypu oraz główne fachy miejskie). **Wszystkie** pokazuje resztę, a wyszukiwanie zawsze przeszukuje wszystkie.
 
-**Moc magiczna.** Wprawny mag, Potężny mag i Arcymag wzmacniają magię, którą postać już ma: każde posiadane Splatanie (dowolny wiatr, Dhar, Waaagh!) i Język (Magiczny) dostają rozwinięcia, do tego SW, Int, Zmysł Magii, Precyzyjne Inkantowanie, a Arcymag także Maga Bitewnego i cechę Magiczny. Nie dodają nowego wiatru, tradycji ani czarów i nie nakładają się na aktora bez magii. Mają własną warstwę, więc łączą się z Bossem albo Legendą.
+**Moc magiczna i Moc wiary.** Wprawny mag, Potężny mag i Arcymag wzmacniają magię, którą postać już ma: każde posiadane Splatanie (dowolny wiatr, Dhar, Waaagh!) i Język (Magiczny) dostają rozwinięcia, do tego SW, Int, Zmysł Magii, Precyzyjne Inkantowanie, a Arcymag także Maga Bitewnego i cechę Magiczny. Nie dodają nowego wiatru, tradycji ani czarów i nie nakładają się na aktora bez magii. Analogicznie Gorliwy kapłan, Żarliwy kapłan i Wybraniec bogów podnoszą posiadaną Modlitwę, SW i Ogd dla aktorów z wiarą (Modlitwa, modlitwy lub Błogosławieństwo/Inwokacja) bez narzucania nowego bóstwa. Obie grupy mają własne warstwy, więc łączą się z Bossem albo Legendą.
 
 **Podpowiedzi dla MG.** Każdy szablon ma krótką notkę dla MG: do czego służy i z czym go łączyć. Widać ją w podglądzie Kuźni i w opisie MG szablonu.
 

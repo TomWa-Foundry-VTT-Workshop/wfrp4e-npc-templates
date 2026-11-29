@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0
+- **Divine Power:** Devout Priest, Zealous Priest and Divine Champion strengthen the faith a priest already has (Pray, Willpower, Fellowship, Holy Visions, Impassioned Zeal; Iron Will, Pure Soul and Ward for the Divine Champion). No new god or miracles. Not applied to actors without faith (no Pray, prayers, Bless or Invoke). Own layer, so they stack with Boss and Legendary.
+- **Seasoned**, a new threat level between Cannon Fodder and Elite, also on the Boost bar.
+- **New NPC from the Enemy Forge.** Open the Forge from the Actors Directory header and create a base NPC of a chosen species, optionally with the selected template applied at once.
+- The Forge preview counts characteristic bonuses from creature traits (Elite, Tough and others).
+- Higher archetype ranks can branch from an earlier rank instead of the one before: Bandit Chief, Cult Leader, Ship's Captain, Noble Lord and High Priest build on the second rank.
+- Rebalanced Boss, Legendary and Bane of Heroes; professions get their basic trappings.
+- The Origins and Faith backgrounds are gone (18 templates). Actors that already have them keep them.
+- The Essentials view has the common civilian professions and the merchant.
+
 ## 0.8.0
 - **Boost bar in the Enemy Forge.** Elite, Boss and Legendary, and the three Magical Power templates, one click away on all selected tokens.
 - **Favourites and Recently used.** Star the templates you reach for; the last six applied stay at the top of the Forge. Both are kept per GM.

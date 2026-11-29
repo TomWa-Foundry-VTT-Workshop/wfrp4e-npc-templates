@@ -76,9 +76,9 @@ export const ARCHETYPES = [
         d: ["Dashing, well mounted and toasted in the very taverns it robs.", "Efektowny, dobrze konny i sławny w karczmach, które sam okrada."],
         c: { ws: 5, ag: 5, fel: 10 }, s: { "Melee (Basic)": 10, "Ride (Horse)": 15, Charm: 10, "Ranged (Blackpowder)": 10 }, t: ["Roughrider", "Fast Shot", "Suave"],
         gear: ["Hand Weapon", "Pistol", "Bullet and Powder*6", "Leather Jack", "Mask", "Cloak"] },
-      { id: "bandit-chief", en: "Bandit Chief", pl: "Herszt bandy",
+      { id: "bandit-chief", from: 1, en: "Bandit Chief", pl: "Herszt bandy",
         d: ["Holds the band together with gold, charisma and one public example each season.", "Trzyma bandę w ryzach złotem, charyzmą i jednym publicznym przykładem na sezon."],
-        c: { ws: 10, s: 5, t: 5, wp: 10 }, s: { "Melee (Basic)": 15, Leadership: 20, Intimidate: 10, Gamble: 10 }, t: ["Menacing", "Combat Reflexes", "Strike Mighty Blow"],
+        c: { ws: 15, s: 5, t: 5, wp: 10, fel: 10 }, s: { "Melee (Basic)": 15, Leadership: 20, Intimidate: 10, Gamble: 10 }, t: ["Menacing", "Combat Reflexes", "Strike Mighty Blow"],
         tc: [["Furious Assault", "Riposte", "Dual Wielder"]],
         gear: ["Hand Weapon", "Shield", "Mail Shirt", "Leather Jack", "Leather Skullcap", "Jewellery"] }
     ]
@@ -98,9 +98,9 @@ export const ARCHETYPES = [
         d: ["Does the cult's bloody work, smiling, and sings while doing it.", "Odwala krwawą robotę kultu z uśmiechem i śpiewem na ustach."],
         c: { ws: 10, s: 5, t: 5, wp: 10, fel: -5 }, s: { "Melee (Basic)": 10, Intimidate: 15, Endurance: 10 }, t: ["Frenzy", "Implacable", "Fearless (Witch Hunters)"],
         gear: ["Hand Weapon", ["Great Axe", "Shield"], "Leather Jack", "Mask"] },
-      { id: "cult-leader", en: "Cult Leader", pl: "Przywódca kultu",
+      { id: "cult-leader", from: 1, en: "Cult Leader", pl: "Przywódca kultu",
         d: ["Respected in daylight and worshipped by torchlight. Nobody suspects, until it is late.", "Szanowany za dnia, czczony przy pochodniach. Nikt nie podejrzewa, póki nie jest za późno."],
-        c: { i: 5, int: 10, wp: 5, fel: 15, ws: -5, t: -5 }, s: { Leadership: 20, Charm: 20, "Lore (Theology)": 15, Bribery: 10, "Language (Magick)": 10 }, t: ["Master Orator", "Read/Write", "Public Speaker", "Secret Identity"],
+        c: { i: 5, int: 10, wp: 15, fel: 15 }, s: { Leadership: 20, Charm: 20, "Lore (Theology)": 15, Bribery: 10, "Language (Magick)": 10 }, t: ["Master Orator", "Read/Write", "Public Speaker", "Secret Identity"],
         gear: ["Dagger", "Courtly Garb", "Signet Ring", "Book, Religion"] }
     ]
   },
@@ -141,9 +141,9 @@ export const ARCHETYPES = [
         c: { ws: 10, s: 5, t: 5 }, s: { "Melee (Basic)": 20, Intimidate: 15, Dodge: 10, Climb: 5 }, t: ["Sea Legs", "Dirty Fighting", "Strike Mighty Blow"],
         tc: [["Furious Assault", "Enclosed Fighter"]],
         gear: ["Hand Weapon", "Dagger", ["Shield (Buckler)", "Pistol"], "Leather Jack", "Boots"] },
-      { id: "ship-captain", en: "Ship's Captain", pl: "Szyper", pre: ["Captain", "Kapitan"],
+      { id: "ship-captain", from: 1, en: "Ship's Captain", pl: "Szyper", pre: ["Captain", "Kapitan"],
         d: ["Knows every shoal and every harbourmaster's price, and rules the deck like a tyrant.", "Zna każdą mieliznę i cenę każdego kapitana portu, a na pokładzie rządzi jak tyran."],
-        c: { i: 5, int: 10, wp: 5, fel: 10 }, s: { Leadership: 20, Navigation: 20, "Sail (Cog)": 20, "Lore (Geography)": 10 }, t: ["Old Salt", "Orientation", "Read/Write", "Commanding Presence", "Master and Commander"],
+        c: { ws: 10, t: 5, i: 5, int: 10, wp: 5, fel: 10 }, s: { Leadership: 20, Navigation: 20, "Sail (Cog)": 20, "Lore (Geography)": 10, "Melee (Basic)": 15, "Ranged (Blackpowder)": 10 }, t: ["Old Salt", "Orientation", "Read/Write", "Commanding Presence", "Master and Commander", "Sea Legs"],
         gear: ["Hand Weapon", "Pistol", "Bullet and Powder*6", "Mail Shirt", "Telescope", "Map", "Coat"] }
     ]
   },
@@ -162,10 +162,10 @@ export const ARCHETYPES = [
         d: ["Takes offence easily and leaves elegant, very small holes in those who cause it.", "Łatwo się obraża i zostawia eleganckie, bardzo małe dziury w tych, którzy to sprawili."],
         c: { ws: 15, i: 10, ag: 10, s: -5 }, s: { "Melee (Fencing)": 25, "Melee (Parry)": 15, Dodge: 15, Cool: 15, "Perform (Dancing)": 5 }, t: ["Riposte", "Reaction Strike", "Beat Blade", "Feint"],
         gear: ["Rapier", "Main Gauche", "Leather Jack", "Courtly Garb"] },
-      { id: "noble-lord", en: "Noble Lord", pl: "Wielmoża", pre: ["Lord", "Pan"],
+      { id: "noble-lord", from: 1, en: "Noble Lord", pl: "Wielmoża", pre: ["Lord", "Pan"],
         d: ["Owns the land, the mill and most of the local magistrates.", "Do niego należy ziemia, młyn i większość okolicznych sędziów."],
-        c: { wp: 10, fel: 10, int: 5 }, s: { Leadership: 25, "Lore (Law)": 10, "Ride (Horse)": 20, Evaluate: 10, Intimidate: 10 }, t: ["Commanding Presence", "Wealthy", "Master Orator"],
-        gear: ["Rapier", "Plate Breastplate", "Mail Coat", "Courtly Garb", "Signet Ring", "Jewellery", "Saddle and Harness"] }
+        c: { ws: 5, wp: 10, fel: 10, int: 5 }, s: { Leadership: 25, "Lore (Law)": 10, "Ride (Horse)": 20, Evaluate: 10, Intimidate: 10, "Melee (Basic)": 10 }, t: ["Commanding Presence", "Wealthy", "Master Orator"],
+        gear: ["Hand Weapon", "Plate Breastplate", "Mail Coat", "Courtly Garb", "Signet Ring", "Jewellery", "Saddle and Harness"] }
     ]
   },
   {
@@ -270,9 +270,10 @@ export const ARCHETYPES = [
         c: { ws: 15, s: 5, t: 10, wp: 5 }, s: { "Melee (Basic)": 25, "Melee (Two-Handed)": 15, Pray: 10, Leadership: 10, Intimidate: 10 }, t: ["Holy Hatred", "Strike Mighty Blow", "Impassioned Zeal"],
         tc: [["Invoke (Sigmar)", "Invoke (Ulric)", "Invoke (Myrmidia)", "Invoke (Morr)", "Invoke (Taal)", "Invoke (Manann)"]],
         gear: [["Warhammer", "Hand Weapon"], "Shield", "Mail Coat", "Plate Breastplate", "Leather Skullcap", "Religious Symbol"] },
-      { id: "high-priest", en: "High Priest", pl: "Arcykapłan", pre: ["Reverend", "Czcigodny"],
+      { id: "high-priest", from: 1, en: "High Priest", pl: "Arcykapłan", pre: ["Reverend", "Czcigodny"],
         d: ["Governs a great temple, its treasury and a good number of its enemies.", "Zarządza wielką świątynią, jej skarbcem i sporą częścią jej wrogów."],
-        c: { i: 5, int: 10, wp: 15, fel: 10 }, s: { Pray: 25, Leadership: 25, "Lore (Theology)": 20, Charm: 15 }, t: ["Master Orator", "Inspiring", "Pure Soul", "Public Speaker"],
+        c: { i: 5, int: 10, wp: 15, fel: 15 }, s: { Pray: 25, Leadership: 25, "Lore (Theology)": 20, Charm: 15 }, t: ["Master Orator", "Inspiring", "Pure Soul", "Public Speaker"],
+        tc: [["Invoke (Sigmar)", "Invoke (Ulric)", "Invoke (Morr)", "Invoke (Shallya)", "Invoke (Myrmidia)", "Invoke (Taal)", "Invoke (Verena)", "Invoke (Manann)", "Invoke (Rhya)", "Invoke (Ranald)"]],
         gear: ["Hand Weapon", "Courtly Garb", "Religious Symbol", "Jewellery", "Book, Religion"] }
     ]
   }

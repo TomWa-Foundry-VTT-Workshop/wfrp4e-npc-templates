@@ -17,6 +17,7 @@
     "Strength": "Siła",
     "Bane of Heroes": "Zguba bohaterów",
     "Magical Power": "Moc magiczna",
+    "Divine Power": "Moc wiary",
     "Traits": "Cechy",
     "Body": "Ciało",
     "Nature": "Natura",
@@ -37,9 +38,7 @@
     "Healing": "Medycyna",
     "Wizardry": "Magia",
     "Clergy": "Duchowieństwo",
-    "Origins": "Pochodzenie",
     "Walks of Life": "Fach",
-    "Faith": "Wiara",
     "Reputation": "Pozycja"
   },
   "entries": {
@@ -122,8 +121,8 @@
       "description": "<p>Odwala krwawą robotę kultu z uśmiechem i śpiewem na ustach.</p>",
       "gmdescription": "<p>Rozszalały egzekutor kultu. Łącz z Zaprzysiężonym krwi albo Fanatykiem.</p>"
     },
-    "Cult Leader (Tier III)": {
-      "name": "Przywódca kultu (Tier III)",
+    "Cult Leader (Tier II)": {
+      "name": "Przywódca kultu (Tier II)",
       "description": "<p>Szanowany za dnia, czczony przy pochodniach. Nikt nie podejrzewa, póki nie jest za późno.</p>",
       "gmdescription": "<p>Szanowany obywatel, który potajemnie prowadzi kult. Z Czarownikiem albo Mrocznym kapłanem na odkrycie prawdy.</p>"
     },
@@ -287,8 +286,8 @@
       "description": "<p>Naucza z otwartą księgą w jednej ręce i rozłupaną czaszką w drugiej.</p>",
       "gmdescription": "<p>Kapłan walczący w pierwszym szeregu z cudami. Silny sojusznik przeciw Chaosowi albo umarłym.</p>"
     },
-    "High Priest (Tier IV)": {
-      "name": "Arcykapłan (Tier IV)",
+    "High Priest (Tier III)": {
+      "name": "Arcykapłan (Tier III)",
       "description": "<p>Zarządza wielką świątynią, jej skarbcem i sporą częścią jej wrogów.</p>",
       "gmdescription": "<p>Zwierzchnik wielkiej świątyni. Patron, sędzia albo siła polityczna.</p>",
       "pre": "Czcigodny"
@@ -483,6 +482,11 @@
       "description": "<p>Wolniejszy niż dawniej, ale nie sposób go zaskoczyć.</p>",
       "gmdescription": "<p>Doświadczony wyga, trudny do zaskoczenia. Jeden w grupie Mięsa armatniego albo Rekrutów.</p>"
     },
+    "Seasoned (Tier II)": {
+      "name": "Zaprawiony (Tier II)",
+      "description": "<p>Wie, jak trzymać gardę i kiedy odpowiedzieć ciosem.</p>",
+      "gmdescription": "<p>Bezpieczne wzmocnienie słabych wrogów z przygody (+10 WW/US, Refleks Bojowy), bez robienia z każdego statysty Elity.</p>"
+    },
     "Elite (Tier III)": {
       "name": "Elita (Tier III)",
       "description": "<p>Najlepszy w oddziale i doskonale zdaje sobie z tego sprawę.</p>",
@@ -530,7 +534,7 @@
     },
     "Adept Mage (Tier II)": {
       "name": "Wprawny mag (Tier II)",
-      "description": "<p>Czary przychodzą mu teraz łatwiej, a pogarda jeszcze łatwiej.</p>",
+      "description": "<p>Czary przychodzą mu teraz łatiej, a pogarda jeszcze łatwiej.</p>",
       "gmdescription": "<p>Wzmacnia magię, którą postać już ma: Splatanie i Język (Magiczny) +10, bez nowego wiatru i czarów. Wymaga Splatania u aktora.</p>"
     },
     "Mighty Mage (Tier III)": {
@@ -542,6 +546,21 @@
       "name": "Arcymag (Tier IV)",
       "description": "<p>Czaruje w środku walki tak spokojnie jak przy pulpicie.</p>",
       "gmdescription": "<p>Mag na finał: czaruje w zwarciu (Mag Bitewny), a jego ataki są magiczne. Z Legendą na złoczyńcę kampanii.</p>"
+    },
+    "Devout Priest (Tier II)": {
+      "name": "Gorliwy kapłan (Tier II)",
+      "description": "<p>Modli się bez wahania, a coś odpowiada na wezwanie.</p>",
+      "gmdescription": "<p>Wzmacnia Modlitwę i SW kapłana, które już posiada, bez nowego bóstwa ani cudów. Wymaga Modlitwy lub talentu Błogosławieństwo/Inwokacja.</p>"
+    },
+    "Zealous Priest (Tier III)": {
+      "name": "Żarliwy kapłan (Tier III)",
+      "description": "<p>Kazanie w środku bitwy, które zamienia strach w furię.</p>",
+      "gmdescription": "<p>Sprawia, że wrogi kapłan albo prorok znacznie częściej wymodli łaskę i zyskuje Gorliwą Pasję. Łączy się z Bossem.</p>"
+    },
+    "Divine Champion (Tier IV)": {
+      "name": "Wybraniec bogów (Tier IV)",
+      "description": "<p>Idzie przez stal bez szwanku, bo bóstwo patrzy.</p>",
+      "gmdescription": "<p>Wybraniec bogów na finałowe starcie: silna Modlitwa, Żelazna Wola i Ochrona 9. Łącz z Bossem albo Legendą.</p>"
     },
     "Mighty (Tier II)": {
       "name": "Silny (Tier II)",
@@ -863,56 +882,6 @@
       "description": "<p>Twarz opowiada historię, której nikt nie chce usłyszeć drugi raz.</p>",
       "gmdescription": "<p>Oszpecony i budzący lęk, słaby w towarzystwie. Do osiłków i weteranów.</p>"
     },
-    "Reiklander (Tier I)": {
-      "name": "Reiklandczyk (Tier I)",
-      "description": "<p>Wychowany nad najruchliwszą rzeką Imperium i pewien, że to środek świata.</p>",
-      "gmdescription": "<p>Tło dla Reiklandczyka. Dodaj do dowolnego stopnia dla miejscowego kolorytu.</p>"
-    },
-    "Middenheimer (Tier I)": {
-      "name": "Middenheimczyk (Tier I)",
-      "description": "<p>Urodzony na wielkiej skale, wierny Białemu Wilkowi i nieufny wobec południowców.</p>",
-      "gmdescription": "<p>Tło dla Middenheimczyka, krzepkiego i oddanego Ulrykowi. Dodaj do dowolnego stopnia.</p>"
-    },
-    "Stirlander (Tier I)": {
-      "name": "Stirlandczyk (Tier I)",
-      "description": "<p>Biedny, ubłocony i dobrze wie, co wychodzi z cmentarzy.</p>",
-      "gmdescription": "<p>Tło dla Stirlandczyka, ostrożnego wobec umarłych. Dodaj do dowolnego stopnia.</p>"
-    },
-    "Nordlander (Tier I)": {
-      "name": "Nordlandczyk (Tier I)",
-      "description": "<p>Dorastał z jednym okiem na lesie, a drugim na Morzu Szponów.</p>",
-      "gmdescription": "<p>Tło dla Nordlandczyka z wybrzeża i lasów. Dodaj do dowolnego stopnia.</p>"
-    },
-    "Hochlander (Tier I)": {
-      "name": "Hochlandczyk (Tier I)",
-      "description": "<p>Poluje w głębokich lasach i przysięga, że długa strzelba to rodzinna pamiątka.</p>",
-      "gmdescription": "<p>Tło dla Hochlandczyka, dobrego z długą strzelbą. Dodaj do łowców i żołnierzy.</p>"
-    },
-    "Kislevite (Tier I)": {
-      "name": "Kislevita (Tier I)",
-      "description": "<p>Urodzony w chłodzie stepu, przy tętencie kopyt w ciemności.</p>",
-      "gmdescription": "<p>Tło dla jeźdźca z Kisleva. Dodaj do żołnierzy, kupców albo jeźdźców.</p>"
-    },
-    "Tilean (Tier I)": {
-      "name": "Tileańczyk (Tier I)",
-      "description": "<p>Szybki z ostrzem, jeszcze szybszy z umową i zawsze ktoś jest mu winien pieniądze.</p>",
-      "gmdescription": "<p>Tło dla Tileańczyka, szybkiego z ostrzem i umową. Dodaj do kupców i najemników.</p>"
-    },
-    "Bretonnian (Tier I)": {
-      "name": "Bretończyk (Tier I)",
-      "description": "<p>Dokładnie wie, kto jakie ma miejsce, i ma zdanie o manierach w Imperium.</p>",
-      "gmdescription": "<p>Tło dla Bretończyka, czułego na pozycję. Dodaj do szlachty i podróżnych.</p>"
-    },
-    "Estalian (Tier I)": {
-      "name": "Estalijczyk (Tier I)",
-      "description": "<p>Dumny, cięty w mowie i nauczony załatwiać oba problemy rapierem.</p>",
-      "gmdescription": "<p>Tło dla Estalijczyka, dumnego szermierza. Dodaj do pojedynkowiczów i kupców.</p>"
-    },
-    "Norscan (Tier II)": {
-      "name": "Norsmen (Tier II)",
-      "description": "<p>Przybył zza morza, żeby handlować. Handel nie był pierwszym pomysłem.</p>",
-      "gmdescription": "<p>Tło dla norskiego łupieżcy albo kupca. Dodaj do łupieżców i wojowników.</p>"
-    },
     "Innkeeper (Tier I)": {
       "name": "Karczmarz (Tier I)",
       "description": "<p>Pamięta każdą twarz, każdy dług i każdą bójkę, w której pękło krzesło.</p>",
@@ -938,10 +907,10 @@
       "description": "<p>Wie, co żyje pod wzgórzem i czemu zasypano trzeci szyb.</p>",
       "gmdescription": "<p>Twardy górnik, który wie, co żyje pod ziemią. Do przygód w kopalniach i jaskiniach.</p>"
     },
-    "Coachman (Tier I)": {
-      "name": "Woźnica (Tier I)",
-      "description": "<p>Jeździł każdą złą drogą, a na najgorsze ma garłacz.</p>",
-      "gmdescription": "<p>Woźnica z garłaczem. Do podróży i napadów na dyliżanse.</p>"
+    "Coachman (Tier II)": {
+      "name": "Woźnica (Tier II)",
+      "description": "<p>Jeździł każdą złą drogą, a na najgorsze ma pod ręką pistolet.</p>",
+      "gmdescription": "<p>Woźnica z pistoletem i skórznią. Do podróży i napadów na dyliżanse.</p>"
     },
     "Servant (Tier I)": {
       "name": "Służący (Tier I)",
@@ -972,46 +941,6 @@
       "name": "Flisak (Tier I)",
       "description": "<p>Zna każdą mieliznę i każdego poborcę myta, a także to, którego da się przekupić.</p>",
       "gmdescription": "<p>Flisak, który prowadzi barki i bije się po chamsku bosakiem. Do podróży rzeką i komór celnych.</p>"
-    },
-    "Sigmar's Faithful (Tier I)": {
-      "name": "Wierny Sigmara (Tier I)",
-      "description": "<p>Nosi młot na widoku i przygląda się uważnie tym, którzy tego nie robią.</p>",
-      "gmdescription": "<p>Gorliwy wyznawca Sigmara. Dodaj do dowolnego stopnia; nieufny wobec obcych.</p>"
-    },
-    "Ulric's Faithful (Tier I)": {
-      "name": "Wierny Ulryka (Tier I)",
-      "description": "<p>Modli się z zaciśniętą pięścią i tylko przy dostatecznie złej pogodzie.</p>",
-      "gmdescription": "<p>Wyznawca Ulryka, twardy i bezpośredni. Częsty w Middenheim.</p>"
-    },
-    "Shallya's Faithful (Tier I)": {
-      "name": "Wierny Shallyi (Tier I)",
-      "description": "<p>Opiekuje się umierającymi, nie pytając, po której stronie walczyli.</p>",
-      "gmdescription": "<p>Wyznawca Shallyi, który pomaga chorym. Dodaj do uzdrowicieli.</p>"
-    },
-    "Morr's Faithful (Tier I)": {
-      "name": "Wierny Morra (Tier I)",
-      "description": "<p>Spokojny przy zmarłych i po cichu niepokojący dla żywych.</p>",
-      "gmdescription": "<p>Wyznawca Morra, spokojny przy umarłych. Dodaj do grabarzy i żałobników.</p>"
-    },
-    "Ranald's Faithful (Tier I)": {
-      "name": "Wierny Ranalda (Tier I)",
-      "description": "<p>Zamiast się modlić, krzyżuje palce, a na wynik i tak się zakłada.</p>",
-      "gmdescription": "<p>Wyznawca Ranalda, który ufa szczęściu. Dodaj do złodziei i hazardzistów.</p>"
-    },
-    "Flagellant (Tier II)": {
-      "name": "Biczownik (Tier II)",
-      "description": "<p>Chętnie krwawi w imię końca świata i szuka towarzystwa.</p>",
-      "gmdescription": "<p>Rozszalały biczownik czasów ostatecznych. W grupach; łącz z Prorokiem.</p>"
-    },
-    "Templar's Informer (Tier I)": {
-      "name": "Donosiciel templariuszy (Tier I)",
-      "description": "<p>Spisuje nazwiska i przekazuje je panom w szerokich kapeluszach.</p>",
-      "gmdescription": "<p>Donosiciel łowców czarownic. Obserwuje drużynę i składa raporty.</p>"
-    },
-    "Secret Doubter (Tier I)": {
-      "name": "Skryty wątpiący (Tier I)",
-      "description": "<p>Porusza ustami w modlitwie, a po cichu czyta księgi spalone gdzie indziej.</p>",
-      "gmdescription": "<p>Cichy wątpiący z zakazanymi księgami. Ukryty sojusznik albo kandydat do kultu.</p>"
     },
     "Wealthy Patron (Tier I)": {
       "name": "Bogaty mecenas (Tier I)",

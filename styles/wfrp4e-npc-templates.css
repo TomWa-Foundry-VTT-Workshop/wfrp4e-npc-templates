@@ -275,6 +275,21 @@
   text-decoration: underline dotted;
 }
 
+.wfrp4e-npc-templates-forge .forge-targets-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wfrp4e-npc-templates-forge .forge-new-npc {
+  flex: 0 0 auto;
+  min-height: 24px;
+  padding: 0 8px;
+  font-size: var(--font-size-12, 12px);
+  line-height: 22px;
+}
+
 .wfrp4e-npc-templates-forge .forge-targets,
 .wfrp4e-npc-templates-forge .forge-warning {
   margin: 0;
@@ -478,7 +493,7 @@
 
 .wfrp4e-npc-templates-forge .forge-boost {
   display: inline-flex;
-  flex: 1 1 30%;
+  flex: 1 1 auto;
   gap: 4px;
   align-items: center;
   justify-content: center;

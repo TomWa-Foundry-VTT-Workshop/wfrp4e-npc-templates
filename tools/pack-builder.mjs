@@ -18,10 +18,12 @@ function addNumbers(target, source = {}) {
   return target;
 }
 
-/** Sumuje stopnie archetypu do stopnia `index` włącznie. */
+/** Sumuje stopnie archetypu do stopnia `index` włącznie (z opcjonalnym rozgałęzieniem `from`). */
 export function accumulateRank(ranks, index) {
+  const chain = [];
+  for (let i = index; i >= 0; i = ranks[i].from ?? i - 1) chain.unshift(ranks[i]);
   const total = { c: {}, s: {}, t: [], sc: [], tc: [], l: {} };
-  for (const rank of ranks.slice(0, index + 1)) {
+  for (const rank of chain) {
     addNumbers(total.c, rank.c);
     addNumbers(total.s, rank.s);
     addNumbers(total.l, rank.l);
@@ -131,7 +133,7 @@ function buildItem({ key, en, icon, folder, sort, data, description, hint, pre, 
       trappings: buildTrappings(data.gear, coreItems, key)
     },
     effects: [],
-    flags: { [MODULE_ID]: { managed: true, tier, category, layer, spells: buildSpellLinks(data.sp ?? [], coreItems, key), ...(data.lc ? { loreChoice: data.lc } : {}), ...(data.boost ? { boost: data.boost, requires: "magic" } : {}), ...(core ? { core: true } : {}), ...(quick ? { quick } : {}), optional: [...new Set([...data.t, ...data.tc.flat()])].filter((name) => addonTalents.has(name)) } }
+    flags: { [MODULE_ID]: { managed: true, tier, category, layer, spells: buildSpellLinks(data.sp ?? [], coreItems, key), ...(data.lc ? { loreChoice: data.lc } : {}), ...(data.boost ? { boost: data.boost } : {}), ...(data.requires ? { requires: data.requires } : {}), ...(core ? { core: true } : {}), ...(quick ? { quick } : {}), optional: [...new Set([...data.t, ...data.tc.flat()])].filter((name) => addonTalents.has(name)) } }
   };
 }
 
@@ -189,7 +191,7 @@ export function buildAll({ archetypes, humanGroups = [], roleGroups = [], tierGr
     entries[en] = { name: source.pl + tierSuffix(tier), description: `<p>${source.d[1]}</p>`, gmdescription: `<p>${hint[1]}</p>`, ...(source.pre ? { pre: source.pre[1] } : {}), ...(source.post ? { post: source.post[1] } : {}) };
   };
 
-  const overlay = (item) => ({ c: item.c, s: item.s, t: item.t, sc: item.sc ?? [], tc: item.tc ?? [], l: item.l ?? {}, gear: item.gear ?? [], tr: item.tr ?? [], sp: item.sp ?? [], lc: item.lc, boost: item.boost });
+  const overlay = (item, group) => ({ c: item.c, s: item.s, t: item.t, sc: item.sc ?? [], tc: item.tc ?? [], l: item.l ?? {}, gear: item.gear ?? [], tr: item.tr ?? [], sp: item.sp ?? [], lc: item.lc, boost: item.boost, requires: item.requires ?? group?.requires ?? null });
 
   const addCategory = (category, groups, sort) => {
     folders.push(buildFolder(category, sort));
@@ -209,7 +211,7 @@ export function buildAll({ archetypes, humanGroups = [], roleGroups = [], tierGr
     group.ranks.forEach((rank, index) => add(CATEGORIES.people, group, rank, index, accumulateRank(group.ranks, index), true));
   }
   for (const [category, groups] of [[CATEGORIES.roles, roleGroups], [CATEGORIES.tiers, tierGroups], [CATEGORIES.traits, traitGroups], [CATEGORIES.people, humanGroups]]) {
-    for (const group of groups) group.items.forEach((item, index) => add(category, group, item, index, overlay(item)));
+    for (const group of groups) group.items.forEach((item, index) => add(category, group, item, index, overlay(item, group)));
   }
   // Podpowiedź albo tier bez szablonu to literówka w kluczu albo usunięty szablon
   const hintOrphans = Object.keys(hints).filter((key) => !items.some((item) => item._id === stableId(key)));

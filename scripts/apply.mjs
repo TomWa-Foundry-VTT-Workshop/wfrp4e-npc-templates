@@ -134,6 +134,15 @@ export function hasMagic(actor) {
   return actor.itemTypes.trait.some((trait) => hasBase(trait.name, "Spellcaster") || hasBase(trait.name, spellcaster));
 }
 
+/** Czy aktor ma wiarę: umiejętność Modlitwa, modlitwy lub talent Błogosławieństwo/Inwokacja. */
+export function hasFaith(actor) {
+  if (!actor) return false;
+  if (boostedSkills({ Pray: 1 }, actor.itemTypes.skill.map((skill) => skill.name), localizeBase).length) return true;
+  if (actor.itemTypes.prayer?.length) return true;
+  const bases = ["Bless", "Invoke"].flatMap((base) => [base, localizeBase(base)]);
+  return actor.itemTypes.talent.some((talent) => bases.some((base) => hasBase(talent.name, base)));
+}
+
 /** Dzieli listę na umiejętności do utworzenia i te, które aktor już ma. Pozycje z wyborem zostają dla okna systemu. */
 export function splitOwnedSkills(list, ownedNames) {
   const keep = [];
@@ -295,9 +304,14 @@ async function createWithChoices(parent, source, options) {
 
 function onPreCreateTemplate(item, _data, options) {
   if (!isManaged(item) || !item.parent) return;
-  // Moc magiczna wzmacnia tylko istniejącą magię: na aktorze bez niej nic by nie dała
-  if (item.flags[MODULE_ID].requires === "magic" && !hasMagic(item.parent)) {
+  // Moc magiczna i Moc wiary wzmacniają tylko to, co aktor już ma
+  const requires = item.flags[MODULE_ID].requires;
+  if (requires === "magic" && !hasMagic(item.parent)) {
     ui.notifications.warn(t("Notifications.NoMagic", { template: item.name, actor: item.parent.name }));
+    return false;
+  }
+  if (requires === "faith" && !hasFaith(item.parent)) {
+    ui.notifications.warn(t("Notifications.NoFaith", { template: item.name, actor: item.parent.name }));
     return false;
   }
   const source = item.toObject();

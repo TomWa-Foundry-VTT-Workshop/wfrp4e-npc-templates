@@ -68,16 +68,37 @@
     },
     "Notifications": {
       "Skipped": "{template}: not available in your active compendiums, so not added: {items}",
-      "NoMagic": "{template}: {actor} has no magic (no Channelling, spells or Spellcaster), so the template was not applied."
+      "NoMagic": "{template}: {actor} has no magic (no Channelling, spells or Spellcaster), so the template was not applied.",
+      "NoFaith": "{template}: {actor} has no faith (no Pray, prayers or Bless/Invoke), so the template was not applied."
     },
     "Forge": {
       "Title": "Enemy Forge",
       "HudButton": "Enemy Forge: templates",
+      "DirectoryButton": "Enemy Forge",
+      "DirectoryTooltip": "Open Enemy Forge to create or modify NPCs",
       "Search": "Search templates…",
       "Tier": "Tier",
       "Remove": "Remove this template",
       "Targets": "Targets ({count}): {names}",
-      "NoTargets": "Select a token first.",
+      "StandaloneTarget": "Actor: {name}",
+      "NoTargets": "Select a token or create a new NPC.",
+      "NewNpc": {
+        "Button": "New NPC",
+        "Title": "Create base NPC",
+        "Species": "Species",
+        "Name": "Name",
+        "NamePlaceholder": "Optional name",
+        "ApplySelected": "Apply \"{template}\" right away",
+        "Create": "Create NPC",
+        "Created": "Created NPC: {name}.",
+        "SpeciesList": {
+          "Human": "Human",
+          "Dwarf": "Dwarf",
+          "Halfling": "Halfling",
+          "High Elf": "High Elf",
+          "Wood Elf": "Wood Elf"
+        }
+      },
       "Shared": "{count} selected tokens share an actor with another one, so they all change together.",
       "Stack": "Templates on {name}",
       "StackOthers": "(changes also apply to the other targets: {count})",
@@ -115,7 +136,8 @@
         "LoreNote": "Channelling and the magic talent follow the Lore chosen when applying.",
         "ChosenDeity": "chosen deity",
         "Boost": "Owned skills only",
-        "RequiresMagic": "Only strengthens magic the actor already has (Channelling, Language (Magick)): adds no new Wind, Lore or spells. Not applied to actors without magic."
+        "RequiresMagic": "Only strengthens magic the actor already has (Channelling, Language (Magick)): adds no new Wind, Lore or spells. Not applied to actors without magic.",
+        "RequiresFaith": "Only strengthens faith the actor already has (Pray): adds no new deity or miracles. Not applied to actors without faith."
       },
       "Current": {
         "Title": "Current values",

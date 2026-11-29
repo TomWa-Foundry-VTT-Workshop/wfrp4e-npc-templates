@@ -68,16 +68,37 @@
     },
     "Notifications": {
       "Skipped": "{template}: tych pozycji nie ma w aktywnych kompendiach, więc nie zostały dodane: {items}",
-      "NoMagic": "{template}: {actor} nie ma magii (brak Splatania, czarów i cechy Rzucanie Czarów), więc szablonu nie nałożono."
+      "NoMagic": "{template}: {actor} nie ma magii (brak Splatania, czarów i cechy Rzucanie Czarów), więc szablonu nie nałożono.",
+      "NoFaith": "{template}: {actor} nie ma wiary (brak Modlitwy, modlitw oraz talentów Błogosławieństwo/Inwokacja), więc szablonu nie nałożono."
     },
     "Forge": {
       "Title": "Kuźnia przeciwnika",
       "HudButton": "Kuźnia przeciwnika: szablony",
+      "DirectoryButton": "Kuźnia przeciwnika",
+      "DirectoryTooltip": "Otwórz Kuźnię przeciwnika, aby stworzyć lub wzmocnić NPC",
       "Search": "Szukaj szablonu…",
       "Tier": "Tier",
       "Remove": "Zdejmij ten szablon",
       "Targets": "Cele ({count}): {names}",
-      "NoTargets": "Najpierw zaznacz token.",
+      "StandaloneTarget": "Aktor: {name}",
+      "NoTargets": "Zaznacz token albo utwórz nowego NPC.",
+      "NewNpc": {
+        "Button": "Nowy NPC",
+        "Title": "Utwórz bazowego NPC",
+        "Species": "Rasa",
+        "Name": "Imię",
+        "NamePlaceholder": "Opcjonalne imię",
+        "ApplySelected": "Od razu nałóż „{template}”",
+        "Create": "Utwórz NPC",
+        "Created": "Utworzono NPC: {name}.",
+        "SpeciesList": {
+          "Human": "Człowiek",
+          "Dwarf": "Krasnolud",
+          "Halfling": "Niziołek",
+          "High Elf": "Wysoki Elf",
+          "Wood Elf": "Leśny Elf"
+        }
+      },
       "Shared": "{count} zaznaczonych tokenów dzieli aktora z innym, więc zmienią się wszystkie naraz.",
       "Stack": "Szablony: {name}",
       "StackOthers": "(zmiany obejmą też pozostałe cele: {count})",
@@ -115,7 +136,8 @@
         "LoreNote": "Splatanie i talent magii zgodne z tradycją wybraną przy nakładaniu.",
         "ChosenDeity": "wybrane bóstwo",
         "Boost": "Tylko posiadane umiejętności",
-        "RequiresMagic": "Wzmacnia tylko magię, którą aktor już ma (Splatanie, Język (Magiczny)): nie dodaje nowego wiatru, tradycji ani czarów. Nie nakłada się na aktora bez magii."
+        "RequiresMagic": "Wzmacnia tylko magię, którą aktor już ma (Splatanie, Język (Magiczny)): nie dodaje nowego wiatru, tradycji ani czarów. Nie nakłada się na aktora bez magii.",
+        "RequiresFaith": "Wzmacnia tylko wiarę, którą aktor już ma (Modlitwa): nie dodaje nowego bóstwa ani cudów. Nie nakłada się na aktora bez wiary."
       },
       "Current": {
         "Title": "Obecne wartości",

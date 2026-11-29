@@ -5,7 +5,7 @@
 import { MODULE_ID, PACK_ID, t } from "./constants.mjs";
 import { displayName, displaySpecification, stackingMode, templateBoosts, templateLayer, templateLayers } from "./apply.mjs";
 import { readStack } from "./stacking.mjs";
-import { CATEGORIES, describeTemplate, filterTemplates, projectCharacteristics, projectSkills, pushRecent, romanTier, stripTier, summarizeStack, toggleFavorite, uniqueTargets } from "./forge-model.mjs";
+import { BASE_SPECIES, CATEGORIES, baseNpcData, describeTemplate, filterTemplates, projectCharacteristics, projectSkills, pushRecent, romanTier, stripTier, summarizeStack, toggleFavorite, traitCharacteristics, uniqueTargets } from "./forge-model.mjs";
 
 /** Ustawienia klienta MG: widok listy, ulubione i ostatnio użyte szablony (id dokumentów kompendium). */
 const setting = (key, fallback) => {
@@ -59,19 +59,26 @@ export class TemplateForge extends ApplicationV2 {
       category: TemplateForge.#onCategory,
       tier: TemplateForge.#onTier,
       favorite: TemplateForge.#onFavorite,
-      view: TemplateForge.#onView
+      view: TemplateForge.#onView,
+      createNpc: TemplateForge.#onCreateNpc
     }
   };
 
   /** Jedno okno na klienta; kolejne kliknięcie w HUD-zie tylko zmienia token odniesienia. */
-  static open(token) {
+  static open(token = null) {
     const forge = foundry.applications.instances.get(this.DEFAULT_OPTIONS.id) ?? new this();
-    forge.anchor = token;
+    if (token) {
+      forge.anchor = token;
+      forge.actor = null;
+    } else {
+      forge.anchor = null;
+    }
     forge.render({ force: true });
     return forge;
   }
 
   anchor = null;
+  actor = null;
   search = "";
   category = "all";
   tiers = new Set();
@@ -88,6 +95,14 @@ export class TemplateForge extends ApplicationV2 {
     return controlled.length ? controlled : (this.anchor ? [this.anchor] : []);
   }
 
+  #resolveTargets() {
+    const tokens = this.tokens.filter((token) => token.actor);
+    if (tokens.length) return { tokens, ...uniqueTargets(tokens) };
+    const standalone = this.actor?.id ? game.actors.get(this.actor.id) : null;
+    if (standalone) return { tokens: [], actors: [standalone], shared: 0 };
+    return { tokens: [], actors: [], shared: 0 };
+  }
+
   async _prepareContext() {
     this.#entries ??= await loadEntries();
     if (this.selected && this.#preview?.id !== this.selected) this.#preview = await game.packs.get(PACK_ID)?.getDocument(this.selected) ?? null;
@@ -96,8 +111,7 @@ export class TemplateForge extends ApplicationV2 {
   }
 
   async _renderHTML() {
-    const tokens = this.tokens.filter((token) => token.actor);
-    const { actors, shared } = uniqueTargets(tokens);
+    const { tokens, actors, shared } = this.#resolveTargets();
     const root = document.createElement("div");
     root.className = "forge";
     const focused = actors.find((actor) => actor.uuid === this.focus) ?? actors[0];
@@ -142,8 +156,12 @@ export class TemplateForge extends ApplicationV2 {
     const appliedTemplates = managedTemplates(actor);
     const applied = appliedTemplates.map((item) => item.system.characteristics);
     const previewLayer = preview ? templateLayer(preview) : "preview";
+    const ownedTraits = new Set(actor.itemTypes.trait.map((trait) => trait.name));
+    const previewTraits = (preview?.system.traits?.list ?? []).map((entry) => entry.name)
+      .filter((name) => !ownedTraits.has(name) && !ownedTraits.has(displayName(name)));
+    const traitDelta = preview ? traitCharacteristics(previewTraits) : null;
     const stats = projectCharacteristics(values, applied, preview?.system.characteristics ?? null, mode,
-      { layers: appliedTemplates.map(templateLayer), previewLayer }).map(({ key, value, fromTemplates, projected }) => {
+      { layers: appliedTemplates.map(templateLayer), previewLayer, traitDelta }).map(({ key, value, fromTemplates, projected }) => {
       const part = fromTemplates ? `<small>${fromTemplates > 0 ? "+" : ""}${fromTemplates}</small>` : "";
       const next = projected === null ? "" : `<em class="${projected > value ? "up" : "down"}">→ ${projected}</em>`;
       return `<span class="forge-stat"><b>${escape(game.i18n.localize(abbrev[key] ?? key))}</b> ${value}${part}${next}</span>`;
@@ -176,10 +194,12 @@ export class TemplateForge extends ApplicationV2 {
   }
 
   #targetsHTML(tokens, actors, shared) {
-    if (!actors.length) return `<p class="forge-targets forge-warning">${t("Forge.NoTargets")}</p>`;
+    const newButton = `<button type="button" class="forge-new-npc" data-action="createNpc" data-tooltip="${t("Forge.NewNpc.Title")}"><i class="fa-solid fa-user-plus"></i> ${t("Forge.NewNpc.Button")}</button>`;
+    if (!actors.length) return `<div class="forge-targets-bar"><p class="forge-targets forge-warning">${t("Forge.NoTargets")}</p>${newButton}</div>`;
+    if (!tokens.length) return `<div class="forge-targets-bar"><p class="forge-targets"><i class="fa-solid fa-user"></i> ${t("Forge.StandaloneTarget", { name: escape(actors[0].name) })}</p>${newButton}</div>`;
     const names = [...new Set(tokens.map((token) => token.name))].map(escape).join(", ");
     const warning = shared ? `<p class="forge-warning"><i class="fa-solid fa-link"></i> ${t("Forge.Shared", { count: shared })}</p>` : "";
-    return `<p class="forge-targets"><i class="fa-solid fa-crosshairs"></i> ${t("Forge.Targets", { count: actors.length, names })}</p>${warning}`;
+    return `<div class="forge-targets-bar"><p class="forge-targets"><i class="fa-solid fa-crosshairs"></i> ${t("Forge.Targets", { count: actors.length, names })}</p>${newButton}</div>${warning}`;
   }
 
   #stackHTML(actor, others = 0) {
@@ -287,6 +307,7 @@ export class TemplateForge extends ApplicationV2 {
         <div class="forge-description">${template.system.description?.value ?? ""}</div>
         ${template.system.gmdescription?.value ? `<div class="forge-hint"><i class="fa-solid fa-lightbulb"></i> ${template.system.gmdescription.value}</div>` : ""}
         ${data.requiresMagic ? `<p class="forge-hint"><i class="fa-solid fa-wand-sparkles"></i> ${t("Forge.Preview.RequiresMagic")}</p>` : ""}
+        ${data.requiresFaith ? `<p class="forge-hint"><i class="fa-solid fa-hands-praying"></i> ${t("Forge.Preview.RequiresFaith")}</p>` : ""}
         ${characteristics}${section("Skills", data.skills)}${section("Boost", data.boosts)}${section("Talents", data.talents)}${section("Traits", data.traits)}
         ${section("Magic", magic)}${section("Spells", data.spells)}${section("Trappings", data.trappings)}${section("Name", title)}
       </div>
@@ -301,7 +322,7 @@ export class TemplateForge extends ApplicationV2 {
   }
 
   static async #onApply(_event, target) {
-    const { actors } = uniqueTargets(this.tokens.filter((token) => token.actor));
+    const { actors } = this.#resolveTargets();
     if (!actors.length) return ui.notifications.warn(t("Forge.NoTargets"));
     const template = await game.packs.get(PACK_ID).getDocument(target.dataset.entryId);
     // Po kolei, żeby okna wyboru systemu (broń, talent) nie otwierały się wszystkie naraz
@@ -311,9 +332,47 @@ export class TemplateForge extends ApplicationV2 {
       if (created?.length) applied++;
     }
     await game.settings.set(MODULE_ID, "recent", pushRecent(setting("recent", []), template.id));
-    // Szablony z wyborem tradycji albo bóstwa powstają dopiero po oknie wyboru; brak tylko przy odmowie Mocy magicznej
+    // Szablony z wyborem tradycji albo bóstwa powstają dopiero po oknie wyboru; brak tylko przy odmowie Mocy magicznej / wiary
     const refused = !applied && template.flags?.[MODULE_ID]?.requires;
     if (!refused) ui.notifications.info(t("Forge.Applied", { template: stripTier(template.name), count: applied || actors.length }));
+    this.render();
+  }
+
+  static async #onCreateNpc() {
+    const speciesKeys = Object.keys(BASE_SPECIES);
+    const options = speciesKeys.map((key) => `<option value="${escape(key)}">${escape(t(`Forge.NewNpc.SpeciesList.${key}`))}</option>`).join("");
+    const preview = this.#preview;
+    const defaultName = preview ? stripTier(preview.name) : "";
+    const applyBox = preview
+      ? `<div class="form-group"><label>${t("Forge.NewNpc.ApplySelected", { template: escape(stripTier(preview.name)) })}</label><input type="checkbox" name="applySelected" checked></div>`
+      : "";
+    const result = await foundry.applications.api.DialogV2.prompt({
+      window: { title: t("Forge.NewNpc.Title") },
+      content: `<div class="form-group"><label>${t("Forge.NewNpc.Species")}</label><select name="species">${options}</select></div>
+        <div class="form-group"><label>${t("Forge.NewNpc.Name")}</label><input type="text" name="name" placeholder="${escape(defaultName || t("Forge.NewNpc.NamePlaceholder"))}"></div>${applyBox}`,
+      ok: {
+        label: t("Forge.NewNpc.Create"),
+        callback: (_event, button) => ({
+          species: button.form.elements.species.value,
+          name: button.form.elements.name.value,
+          applySelected: !!button.form.elements.applySelected?.checked
+        })
+      },
+      rejectClose: false
+    });
+    if (!result) return;
+    const sourceData = await findBaseSpeciesActor(result.species);
+    const fallbackName = result.applySelected && preview ? stripTier(preview.name) : t(`Forge.NewNpc.SpeciesList.${result.species}`);
+    const created = await Actor.create(baseNpcData({ species: result.species, name: result.name || fallbackName, sourceData }));
+    if (!created) return;
+    if (result.applySelected && preview) {
+      await created.createEmbeddedDocuments("Item", [preview.toObject()]);
+      await game.settings.set(MODULE_ID, "recent", pushRecent(setting("recent", []), preview.id));
+    }
+    this.actor = created;
+    this.anchor = null;
+    created.sheet?.render(true);
+    ui.notifications.info(t("Forge.NewNpc.Created", { name: created.name }));
     this.render();
   }
 
@@ -330,7 +389,7 @@ export class TemplateForge extends ApplicationV2 {
 
   /** Zdejmuje szablon ze wszystkich celów, tak jak nakładanie działa na wszystkie zaznaczone tokeny. */
   static async #onRemove(_event, target) {
-    const { actors } = uniqueTargets(this.tokens.filter((token) => token.actor));
+    const { actors } = this.#resolveTargets();
     const name = actors[0]?.items.get(target.dataset.itemId)?.name;
     if (!name) return;
     for (const actor of actors) {
@@ -361,6 +420,43 @@ export const refreshForge = foundry.utils.debounce(() => {
   const forge = foundry.applications.instances.get(TemplateForge.DEFAULT_OPTIONS.id);
   if (forge?.rendered) forge.render();
 }, 100);
+
+async function findBaseSpeciesActor(species) {
+  const wanted = species.toLowerCase();
+  const packs = [...game.packs].filter((pack) => pack.documentName === "Actor")
+    .sort((a, b) => Number(b.metadata?.packageName === "wfrp4e-core") - Number(a.metadata?.packageName === "wfrp4e-core"));
+  for (const pack of packs) {
+    const index = await pack.getIndex({ fields: ["flags.babele.originalName"] });
+    const match = index.find((entry) => (entry.flags?.babele?.originalName ?? entry.name ?? "").toLowerCase() === wanted);
+    if (match) return (await pack.getDocument(match._id))?.toObject() ?? null;
+  }
+  return null;
+}
+
+/** Czyści samodzielnego aktora, gdy MG zaznaczy token na scenie. */
+export function clearForgeActor() {
+  const forge = foundry.applications.instances.get(TemplateForge.DEFAULT_OPTIONS.id);
+  if (forge) forge.actor = null;
+}
+
+/** Przycisk Kuźni w nagłówku katalogu Aktorów (tylko MG). */
+export function addDirectoryButton(app, html) {
+  if (!game.user.isGM) return;
+  const root = html instanceof HTMLElement ? html : (html?.[0] ?? app?.element);
+  if (!(root instanceof HTMLElement) || root.querySelector(".wfrp4e-npc-templates-dir")) return;
+  const header = root.querySelector(".header-actions") || root.querySelector(".directory-header");
+  if (!header) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "wfrp4e-npc-templates-dir";
+  button.dataset.tooltip = t("Forge.DirectoryTooltip");
+  button.innerHTML = `<i class="fa-solid fa-hammer"></i> ${t("Forge.DirectoryButton")}`;
+  button.addEventListener("click", (event) => {
+    event.preventDefault();
+    TemplateForge.open();
+  });
+  header.appendChild(button);
+}
 
 /** Przycisk Kuźni w prawej kolumnie HUD-a tokena (tylko MG). */
 export function addHudButton(hud, html) {

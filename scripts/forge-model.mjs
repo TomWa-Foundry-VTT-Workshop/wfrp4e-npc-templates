@@ -97,6 +97,65 @@ export function uniqueTargets(tokens) {
 
 const CHARACTERISTICS = ["ws", "bs", "s", "t", "i", "ag", "dex", "int", "wp", "fel"];
 
+/** Modyfikatory cech z systemowych cech stworzeń (do podglądu w Kuźni). */
+export const TRAIT_CHARACTERISTICS = {
+  Big: { s: 10, t: 10, ag: -5 },
+  Brute: { s: 10, t: 10, ag: -10 },
+  Cunning: { i: 10, int: 10, fel: 10 },
+  Elite: { ws: 20, bs: 20, wp: 20 },
+  Fast: { ag: 10 },
+  Leader: { wp: 10, fel: 10 },
+  Tough: { t: 10, wp: 10 }
+};
+
+/**
+ * Sumuje przyrosty cech z cech stworzeń szablonu, pomijając te, które aktor już ma.
+ * @param {string[]} traitNames – angielskie nazwy cech z szablonu
+ * @param {Set<string>} [ownedNames] – angielskie lub przetłumaczone nazwy już posiadanych cech
+ */
+export function traitCharacteristics(traitNames = [], ownedNames = new Set()) {
+  const delta = {};
+  for (const name of new Set(traitNames)) {
+    if (ownedNames.has(name)) continue;
+    for (const [key, value] of Object.entries(TRAIT_CHARACTERISTICS[name] ?? {})) {
+      delta[key] = (delta[key] ?? 0) + value;
+    }
+  }
+  return delta;
+}
+
+/** Bazowe cechy rasowe dla szybkiego tworzenia NPC (gdy brak aktora w kompendium). */
+export const BASE_SPECIES = {
+  Human: { ws: 30, bs: 30, s: 30, t: 30, i: 30, ag: 30, dex: 30, int: 30, wp: 30, fel: 30, move: 4 },
+  Dwarf: { ws: 40, bs: 30, s: 30, t: 40, i: 30, ag: 20, dex: 40, int: 30, wp: 40, fel: 20, move: 3 },
+  Halfling: { ws: 20, bs: 40, s: 20, t: 30, i: 30, ag: 30, dex: 40, int: 30, wp: 40, fel: 40, move: 3 },
+  "High Elf": { ws: 40, bs: 40, s: 30, t: 30, i: 50, ag: 40, dex: 40, int: 40, wp: 40, fel: 30, move: 5 },
+  "Wood Elf": { ws: 40, bs: 40, s: 30, t: 30, i: 50, ag: 40, dex: 40, int: 40, wp: 40, fel: 30, move: 5 }
+};
+
+/** Dane nowego aktora NPC: klon z kompendium albo domyślna baza rasowa. */
+export function baseNpcData({ species = "Human", name = "", sourceData = null } = {}) {
+  const finalName = String(name || "").trim() || species;
+  if (sourceData) {
+    const data = structuredClone(sourceData);
+    delete data._id;
+    delete data.folder;
+    delete data.sort;
+    data.name = finalName;
+    return data;
+  }
+  const stats = BASE_SPECIES[species] ?? BASE_SPECIES.Human;
+  const characteristics = Object.fromEntries(CHARACTERISTICS.map((key) => [key, { initial: stats[key], advances: 0 }]));
+  return {
+    name: finalName,
+    type: "npc",
+    system: {
+      characteristics,
+      details: { species: { value: species }, move: { value: stats.move } }
+    }
+  };
+}
+
 /** Lista z grupami wyboru: zwykłe pozycje jako tekst, grupa jako { oneOf: [...] } w miejscu pierwszej opcji. */
 function withChoices(list, format) {
   const result = [];
@@ -157,7 +216,7 @@ export function describeTemplate(source, flags = {}, { translate = (name) => nam
   // Moc magiczna: rozwinięcia tylko dla umiejętności, które aktor już ma
   const boosts = Object.entries(flags.boost ?? {}).map(([name, advances]) => `${translate(name)} +${advances}`);
   const { pre, post } = affixesFor(affixMode, system.alterName ?? {});
-  return { characteristics, skills, talents, traits, trappings, lores, spells, boosts, pre, post, loreChoice: flags.loreChoice ?? null, chooseLore, chooseDeity, requiresMagic: flags.requires === "magic" };
+  return { characteristics, skills, talents, traits, trappings, lores, spells, boosts, pre, post, loreChoice: flags.loreChoice ?? null, chooseLore, chooseDeity, requiresMagic: flags.requires === "magic", requiresFaith: flags.requires === "faith" };
 }
 
 /**
@@ -165,15 +224,16 @@ export function describeTemplate(source, flags = {}, { translate = (name) => nam
  * @param {Object<string, number>} values – obecne wartości cech aktora (z modyfikatorami szablonów)
  * @param {Object<string, number>[]} applied – modyfikatory szablonów modułu nałożonych na aktora
  * @param {Object<string, number>|null} preview – modyfikatory podglądanego szablonu
- * @param {{layers?: string[], previewLayer?: string}} [options] – warstwy nałożonych szablonów (kolejność jak applied) i podglądanego
+ * @param {{layers?: string[], previewLayer?: string, traitDelta?: Object<string, number>|null}} [options] – warstwy nałożonych szablonów (kolejność jak applied), podglądanego i cechy z cech stworzeń
  * @returns {{key: string, value: number, fromTemplates: number, projected: number|null}[]}
  */
-export function projectCharacteristics(values, applied, preview, mode = "layers", { layers = [], previewLayer = "preview" } = {}) {
+export function projectCharacteristics(values, applied, preview, mode = "layers", { layers = [], previewLayer = "preview", traitDelta = null } = {}) {
   const current = combineCharacteristics(applied, mode, layers);
   const next = preview ? combineCharacteristics([...applied, preview], mode, [...layers, previewLayer]) : current;
+  const showPreview = !!(preview || traitDelta);
   return CHARACTERISTICS.map((key) => {
     const value = Number(values?.[key]) || 0;
-    const projected = preview ? value - current[key] + next[key] : null;
+    const projected = showPreview ? value - current[key] + next[key] + (Number(traitDelta?.[key]) || 0) : null;
     return { key, value, fromTemplates: current[key], projected: projected === value ? null : projected };
   });
 }

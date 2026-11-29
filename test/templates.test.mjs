@@ -11,7 +11,7 @@ import { TRAIT_GROUPS } from "../content/traits.mjs";
 import { CORE_TEMPLATES, QUICK_TEMPLATES } from "../content/core.mjs";
 import { accumulateRank, buildAll, buildSpellLinks, buildTraits, buildTrappings, stableId, tierSuffix } from "../tools/pack-builder.mjs";
 import { buildAvailability, buildNameMap, isAvailable, resolveName } from "../scripts/names.mjs";
-import { affixesFor, describeTemplate, filterTemplates, projectCharacteristics, projectSkills, pushRecent, romanTier, stripTier, summarizeStack, toggleFavorite, uniqueTargets } from "../scripts/forge-model.mjs";
+import { affixesFor, baseNpcData, describeTemplate, filterTemplates, projectCharacteristics, projectSkills, pushRecent, romanTier, stripTier, summarizeStack, toggleFavorite, traitCharacteristics, uniqueTargets } from "../scripts/forge-model.mjs";
 import { BLESS_SCRIPT, blessingsFor, deityInName, deityOptions, needsDeityChoice, withDeity, withoutBlessScript } from "../scripts/deity.mjs";
 import { ARCANE_LORES, arcaneOptions, loreOptions, loreProfile, loreSpecialisation, needsLoreChoice, withLore } from "../scripts/lore.mjs";
 import { boostedSkills, grantedItemData, keepAvailable, localizedSystem, pruneChoices, splitOwnedSkills, revertUpdate, splitOwnedTraits, stackUpdate, stripAffixes, templateUpdate, traitValue, woundsAfterTemplate } from "../scripts/apply.mjs";
@@ -428,7 +428,9 @@ describe("nazwy w aktywnym tłumaczeniu", () => {
     expect(byName("Boss").flags["wfrp4e-npc-templates"].category).toBe("tiers");
     expect(byName("Shaman").flags["wfrp4e-npc-templates"].category).toBe("roles");
     expect(byName("Recruit").flags["wfrp4e-npc-templates"].category).toBe("people");
-    expect(byName("Reiklander").flags["wfrp4e-npc-templates"].category).toBe("people");
+    expect(byName("Blacksmith").flags["wfrp4e-npc-templates"].category).toBe("people");
+    expect(byName("Reiklander")).toBeUndefined();
+    expect(byName("Sigmar's Faithful")).toBeUndefined();
   });
 
   it("filtruje szablony w Kuźni po tekście, kategorii i tierach", () => {
@@ -629,8 +631,9 @@ describe("nazwy w aktywnym tłumaczeniu", () => {
     expect(layer("Nemesis")).toBe("tiers");
     expect(layer("Warlord")).toBe("roles");
     expect(layer("Captain")).toBe("people");
-    expect(layer("Reiklander")).toBe("people/origins");
+    expect(layer("Wealthy Patron")).toBe("people/status");
     expect(layer("Innkeeper")).toBe("people/trades");
+    expect(layer("Devout Priest")).toBe("faith");
     expect(layer("Mighty")).toBe("traits/body");
     expect(layer("Mark of Decay")).toBe("traits/taint");
     expect(layer("Wounded")).toBe("traits/weakness");
@@ -704,7 +707,7 @@ describe("Moc magiczna, widok podstawowy i skróty Kuźni", () => {
   it("widok podstawowy i pasek Wzmocnij wskazują istniejące szablony", () => {
     expect(built.items.filter((item) => item.flags["wfrp4e-npc-templates"].core)).toHaveLength(CORE_TEMPLATES.length);
     const quick = built.items.filter((item) => item.flags["wfrp4e-npc-templates"].quick).sort((a, b) => a.flags["wfrp4e-npc-templates"].quick - b.flags["wfrp4e-npc-templates"].quick);
-    expect(quick.map((item) => baseName(item.name))).toEqual(["Elite", "Boss", "Legendary", "Adept Mage", "Mighty Mage", "Archmage"]);
+    expect(quick.map((item) => baseName(item.name))).toEqual(["Seasoned", "Elite", "Boss", "Legendary", "Adept Mage", "Mighty Mage", "Archmage"]);
     expect(() => buildAll({ archetypes: ARCHETYPES, humanGroups: HUMAN_GROUPS, roleGroups: ROLE_GROUPS, tierGroups: TIER_GROUPS, traitGroups: TRAIT_GROUPS, powerTiers: POWER_TIERS, hints: HINTS, core: ["body/nope"], coreItems, coreTraits, addonTalents: ADDON_TALENTS })).toThrow(/body\/nope/);
   });
 
@@ -722,10 +725,69 @@ describe("Moc magiczna, widok podstawowy i skróty Kuźni", () => {
     expect(toggleFavorite(["a", "b"], "a")).toEqual(["b"]);
   });
 
-  it("Flisak jest osobnym fachem z bosakiem", () => {
+  it("Flisak i pozostałe fachy mają wyposażenie startowe", () => {
     const boatman = byName("Boatman");
     expect(built.translation.entries[boatman.name].name).toBe("Flisak (Tier I)");
     expect(boatman.system.skills.list.map((skill) => skill.name)).toContain("Row");
-    expect(boatman.system.trappings.options.map((option) => option.name)).toEqual(["Boat Hook"]);
+    expect(boatman.system.trappings.options.map((option) => option.name)).toEqual(["Boat Hook", "Clothing"]);
+    const trades = HUMAN_GROUPS.find((group) => group.id === "trades").items;
+    for (const trade of trades) {
+      expect(byName(trade.en).system.trappings.options.length, trade.en).toBeGreaterThan(0);
+    }
+  });
+
+  it("stopnie 4 dziedziczą po właściwej ścieżce i omijają specjalizacje bojowe", () => {
+    const highPriest = byName("High Priest");
+    expect(highPriest.system.talents.list.map((t) => t.name)).not.toContain("Strike Mighty Blow");
+    expect(highPriest.system.skills.list.map((s) => s.name)).not.toContain("Melee (Two-Handed)");
+    expect(deityOptions(highPriest.system)).toHaveLength(10);
+
+    const cultLeader = byName("Cult Leader");
+    expect(cultLeader.system.talents.list.map((t) => t.name)).not.toContain("Frenzy");
+
+    const nobleLord = byName("Noble Lord");
+    expect(nobleLord.system.characteristics.s).toBe(0);
+    expect(nobleLord.system.talents.list.map((t) => t.name)).not.toContain("Riposte");
+
+    const shipCaptain = byName("Ship's Captain");
+    expect(shipCaptain.system.talents.list.map((t) => t.name)).not.toContain("Dirty Fighting");
+    expect(shipCaptain.system.talents.list.map((t) => t.name)).not.toContain("Furious Assault");
+
+    const banditChief = byName("Bandit Chief");
+    expect(banditChief.system.talents.list.map((t) => t.name)).not.toContain("Suave");
+    expect(banditChief.system.skills.list.map((s) => s.name)).not.toContain("Ranged (Blackpowder)");
+  });
+
+  it("Zaprawiony, Boss z Mistrzem Walki oraz Moc wiary działają poprawnie", () => {
+    const seasoned = byName("Seasoned");
+    expect(seasoned.system.characteristics.ws).toBe(10);
+    expect(seasoned.system.characteristics.bs).toBe(10);
+
+    const boss = byName("Boss");
+    expect(boss.system.characteristics.ws).toBe(20);
+    expect(boss.system.talents.list.map((t) => t.name)).toContain("Combat Master");
+
+    for (const name of ["Devout Priest", "Zealous Priest", "Divine Champion"]) {
+      expect(flags(name).layer).toBe("faith");
+      expect(flags(name).requires).toBe("faith");
+      expect(Object.keys(flags(name).boost)).toEqual(["Pray"]);
+    }
+    expect(describeTemplate(byName("Devout Priest").system, flags("Devout Priest")).requiresFaith).toBe(true);
+  });
+
+  it("podgląd Kuźni uwzględnia cechy z cech stworzeń i przygotowuje bazę nowego NPC", () => {
+    const delta = traitCharacteristics(["Elite", "Tough"], new Set(["Tough"]));
+    expect(delta).toEqual({ ws: 20, bs: 20, wp: 20 });
+    const projected = projectCharacteristics({ ws: 35, bs: 30, wp: 30 }, [], { ws: 0 }, "layers", { traitDelta: delta });
+    expect(projected.find((c) => c.key === "ws").projected).toBe(55);
+    expect(projected.find((c) => c.key === "bs").projected).toBe(50);
+
+    const fallback = baseNpcData({ species: "Dwarf", name: "Kowal" });
+    expect(fallback.name).toBe("Kowal");
+    expect(fallback.type).toBe("npc");
+    expect(fallback.system.characteristics.t.initial).toBe(40);
+
+    const cloned = baseNpcData({ species: "Human", name: "Hans", sourceData: { _id: "abc", folder: "f1", sort: 100, name: "Human", type: "npc", system: { x: 1 } } });
+    expect(cloned).toEqual({ name: "Hans", type: "npc", system: { x: 1 } });
   });
 });
