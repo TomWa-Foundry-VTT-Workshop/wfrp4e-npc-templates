@@ -39,7 +39,7 @@ Rzucający czary dostają stały zestaw zapamiętanych zaklęć, bez okien wybor
 
 **Poziom zagrożenia:** Mięso armatnie, Stary wyga, Zaprawiony, Elita, Boss, Legenda, sześć bardzo mocnych szablonów Zguby bohaterów, trzy szablony Mocy magicznej oraz trzy szablony Mocy wiary.
 
-**Tiery siły:** każda nazwa szablonu kończy się tierem od **Tier I** (kosmetyka lub słabość) do **Tier V** (finał kampanii), np. „Boss (Tier IV)”. Tier mówi, o ile groźniejszy w walce staje się aktor po nałożeniu szablonu. Kryteria i krótkie uzasadnienie każdego szablonu są w [docs/power-tiers.md](docs/power-tiers.md).
+**Tiery siły:** każda nazwa szablonu kończy się tierem od **Tier I** (kosmetyka lub słabość) do **Tier V** (finał kampanii), np. „Boss (Tier IV)”. Tier mówi, o ile groźniejszy w walce staje się aktor po nałożeniu szablonu.
 
 **Cechy:** Ciało, Natura, Moce, Skażenie, Nieumarłość i Słabości.
 
