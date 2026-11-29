@@ -70,7 +70,7 @@ The interface follows Foundry's language: **English** and **Polish** are built i
 Paste this into *Manifest URL* in **Add-on Modules → Install Module**:
 
 ```
-https://github.com/TomasWarchol/wfrp4e-npc-templates/releases/latest/download/module.json
+https://github.com/TomWa-Foundry-VTT-Workshop/wfrp4e-npc-templates/releases/latest/download/module.json
 ```
 
 ## 🌐 Languages

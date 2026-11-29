@@ -534,7 +534,7 @@
     },
     "Adept Mage (Tier II)": {
       "name": "Wprawny mag (Tier II)",
-      "description": "<p>Czary przychodzą mu teraz łatiej, a pogarda jeszcze łatwiej.</p>",
+      "description": "<p>Czary przychodzą mu teraz łatwiej, a pogarda jeszcze łatwiej.</p>",
       "gmdescription": "<p>Wzmacnia magię, którą postać już ma: Splatanie i Język (Magiczny) +10, bez nowego wiatru i czarów. Wymaga Splatania u aktora.</p>"
     },
     "Mighty Mage (Tier III)": {

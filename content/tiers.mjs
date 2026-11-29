@@ -32,7 +32,7 @@ export const TIER_GROUPS = [
     // boost – rozwinięcia dla posiadanych umiejętności o tej podstawie nazwy (wszystkie specjalizacje).
     id: "magic-power", en: "Magical Power", pl: "Moc magiczna", icon: "icons/svg/explosion.svg", layer: "magic", requires: "magic",
     items: [
-      { id: "adept-mage", en: "Adept Mage", pl: "Wprawny mag", d: ["The spells come easier now, and so does the contempt.", "Czary przychodzą mu teraz łatiej, a pogarda jeszcze łatwiej."], c: { int: 5, wp: 10 }, s: {}, boost: { Channelling: 10, "Language (Magick)": 10 }, t: ["Aethyric Attunement"], tr: [] },
+      { id: "adept-mage", en: "Adept Mage", pl: "Wprawny mag", d: ["The spells come easier now, and so does the contempt.", "Czary przychodzą mu teraz łatwiej, a pogarda jeszcze łatwiej."], c: { int: 5, wp: 10 }, s: {}, boost: { Channelling: 10, "Language (Magick)": 10 }, t: ["Aethyric Attunement"], tr: [] },
       { id: "mighty-mage", en: "Mighty Mage", pl: "Potężny mag", d: ["The Winds bend towards it before it even asks.", "Wiatry naginają się ku niemu, zanim zdąży poprosić."], c: { int: 10, wp: 15 }, s: {}, boost: { Channelling: 20, "Language (Magick)": 20 }, t: ["Aethyric Attunement", "Aethyric Attunement", "Instinctive Diction"], tr: [] },
       { id: "archmage", en: "Archmage", pl: "Arcymag", d: ["Casts in the middle of a melee as calmly as at a lectern.", "Czaruje w środku walki tak spokojnie jak przy pulpicie."], c: { int: 15, wp: 25 }, s: {}, boost: { Channelling: 30, "Language (Magick)": 30 }, t: ["Aethyric Attunement", "Aethyric Attunement", "Aethyric Attunement", "Instinctive Diction", "War Wizard"], tr: ["Magical"] }
     ]
