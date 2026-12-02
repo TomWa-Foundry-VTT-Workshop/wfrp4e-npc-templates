@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.3
+- **Mini-HUD.** The Enemy Forge has a compact mode for quick changes in combat: search and press Enter to apply. "Full catalog" switches back to the list with preview and filters.
+- **Undo and Clear all.** Undo removes the template you just applied, and Clear all removes every template from the selected targets.
+- **Swap within a layer.** When a template shares a layer with one already applied, the Forge says so and offers to swap them, for example Elite Foe → Boss.
+- **Warnings** when a target is linked to its base actor or is a player character.
+- **New NPC:** place one or more tokens on the active scene, roll a random name and open the sheet right after creating it.
+- The Boost bar also has Minion and the three Divine Power templates.
+- The preview sums up what changes (Wounds, melee, Armour, Fear, Terror, Size) and shows what already comes from applied templates.
+- The "People" filter is now "Professions", there is a "Quick" tab with favourites and recent templates, and filters can be cleared with one click.
+- The GM badge follows the token while it moves and scales with the grid size, and its tooltip hides when the view moves.
+- The Forge refreshes only for the actor it shows, so large scenes stay responsive.
+
 ## 0.9.2
 - **Official and world templates in the Enemy Forge.** Templates from active official or add-on modules and from the world's items appear in a new **Official** tab, with their source book. Nothing is copied into this module. They show in the token badge with a book icon. The **Show templates from other modules and world** setting turns this off.
 - **Translated skills and talents on external templates.** In a translated world, such as Polish, English skill, talent and lore names on untranslated official templates are matched to your compendium language when applied. The **Translate skills and talents on external templates** setting turns this off.

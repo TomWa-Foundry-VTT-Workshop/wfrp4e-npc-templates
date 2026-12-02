@@ -1,27 +1,135 @@
-/* WFRP4e – NPC Templates */
+/* WFRP4e – Enemy Forge / Kuźnia przeciwnika */
 /* Klasy modułu poprzedzaj prefiksem wfrp4e-npc-templates, żeby nie kolidowały z systemem. */
 
-/* Kolory tierów: te same co na odznace tokena (scripts/forge-model.mjs) */
+/* Semantyczne tokeny motywu (Dark Mode jako baza + warianty Light Mode) */
 .wfrp4e-npc-templates-forge,
 .wfrp4e-npc-templates-tooltip {
-  --npct-tier-1: #8a8a8a;
-  --npct-tier-2: #3f8f4f;
-  --npct-tier-3: #2f6fb0;
-  --npct-tier-4: #7a3fb0;
-  --npct-tier-5: #b03a2e;
+  --npct-tier-1: #635f59;
+  --npct-tier-2: #2e7a43;
+  --npct-tier-3: #28609c;
+  --npct-tier-4: #6e37a0;
+  --npct-tier-5: #a62d22;
+  --npct-tier-ext: #7a5e2e;
+  --npct-surface: color-mix(in srgb, currentColor 5%, transparent);
+  --npct-surface-strong: color-mix(in srgb, currentColor 9%, transparent);
+  --npct-surface-hover: color-mix(in srgb, currentColor 11%, transparent);
+  --npct-border: color-mix(in srgb, currentColor 18%, transparent);
+  --npct-border-strong: color-mix(in srgb, currentColor 30%, transparent);
+  --npct-sticky-bg: #231f1c;
+  --npct-up: #66d17e;
+  --npct-down: #f06e63;
+  --npct-gold: #c9a03a;
+  --npct-medallion-bg: #221c18;
+  --npct-ui-font: var(--font-sans, "Signika", sans-serif);
+}
+
+.theme-light .wfrp4e-npc-templates-forge,
+.wfrp4e-npc-templates-forge.theme-light,
+.theme-light .wfrp4e-npc-templates-tooltip {
+  --npct-sticky-bg: #ece5d5;
+  --npct-up: #1f6b30;
+  --npct-down: #a6261b;
+  --npct-gold: #8c6514;
 }
 
 .wfrp4e-npc-templates-forge .window-content {
   padding: 0;
   overflow: hidden;
+  container-type: inline-size;
+  font-family: var(--npct-ui-font);
 }
 
+.wfrp4e-npc-templates-forge :is(h3, h4, h5, button, select, input) {
+  font-family: var(--npct-ui-font);
+}
+
+.wfrp4e-npc-templates-forge :is(button, a, select, input, summary):focus-visible {
+  outline: 2px solid var(--npct-gold);
+  outline-offset: 1px;
+}
+
+/* Układ główny: pełne okno (Kierunek A) oraz Mini-HUD (Kierunek C) */
 .wfrp4e-npc-templates-forge .forge {
-  display: grid;
-  grid-template-columns: minmax(300px, 1fr) minmax(280px, 1fr);
-  gap: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   height: 100%;
   padding: 8px;
+  box-sizing: border-box;
+}
+
+.wfrp4e-npc-templates-forge .forge-mini {
+  overflow-y: auto;
+  gap: 8px;
+}
+
+.wfrp4e-npc-templates-forge .forge-topbar {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 5px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--npct-border);
+}
+
+.wfrp4e-npc-templates-forge .forge-targets-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wfrp4e-npc-templates-forge .forge-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.wfrp4e-npc-templates-forge .forge-topbar-actions select {
+  max-width: 150px;
+  height: 24px;
+  font-size: var(--font-size-12, 12px);
+}
+
+.wfrp4e-npc-templates-forge .forge-new-npc,
+.wfrp4e-npc-templates-forge .forge-mode-btn {
+  flex: 0 0 auto;
+  min-height: 24px;
+  padding: 0 8px;
+  font-size: var(--font-size-12, 12px);
+  line-height: 22px;
+}
+
+.wfrp4e-npc-templates-forge .forge-targets,
+.wfrp4e-npc-templates-forge .forge-warning {
+  margin: 0;
+  font-size: var(--font-size-13, 13px);
+}
+
+.wfrp4e-npc-templates-forge .forge-warning {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-12, 12px);
+  color: var(--npct-gold);
+}
+
+/* Dwie kolumny w trybie pełnym + responsywne zwijanie poniżej 620px */
+.wfrp4e-npc-templates-forge .forge-columns {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(290px, 1fr) minmax(290px, 1.05fr);
+  gap: 10px;
+  min-height: 0;
+}
+
+@container (max-width: 620px) {
+  .wfrp4e-npc-templates-forge .forge-columns {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
 }
 
 .wfrp4e-npc-templates-forge .forge-browse {
@@ -31,53 +139,491 @@
   min-height: 0;
 }
 
-/* Prawa kolumna: obecne wartości i podgląd szablonu, przewijane razem */
+/* Stos nałożonych szablonów (chips + akcje Wyczyść/Cofnij) */
+.wfrp4e-npc-templates-forge .forge-stack-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wfrp4e-npc-templates-forge .forge-empty-inline {
+  font-size: var(--font-size-12, 12px);
+  opacity: 0.7;
+}
+
+.wfrp4e-npc-templates-forge .forge-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.wfrp4e-npc-templates-forge .forge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 3px 2px 4px;
+  border: 1px solid var(--npct-border);
+  border-radius: 12px;
+  font-size: var(--font-size-12, 12px);
+  background: var(--npct-surface);
+}
+
+.wfrp4e-npc-templates-forge .forge-chip.applied {
+  border-color: color-mix(in srgb, var(--npct-up) 50%, var(--npct-border));
+}
+
+.wfrp4e-npc-templates-forge .forge-chip-select,
+.wfrp4e-npc-templates-forge .forge-chip-apply,
+.wfrp4e-npc-templates-forge .forge-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 22px;
+  padding: 0 4px;
+  border: none;
+  border-radius: 8px;
+  color: inherit;
+  font-size: var(--font-size-12, 12px);
+  line-height: 1;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.wfrp4e-npc-templates-forge .forge-chip-apply,
+.wfrp4e-npc-templates-forge .forge-chip-remove {
+  min-width: 24px;
+  min-height: 24px;
+  opacity: 0.75;
+}
+
+.wfrp4e-npc-templates-forge .forge-chip-select:hover,
+.wfrp4e-npc-templates-forge .forge-chip-apply:hover,
+.wfrp4e-npc-templates-forge .forge-chip-remove:hover {
+  opacity: 1;
+  background: var(--npct-surface-hover);
+}
+
+.wfrp4e-npc-templates-forge .forge-partial {
+  padding: 0 3px;
+  font-size: 10px;
+  opacity: 0.78;
+}
+
+.wfrp4e-npc-templates-forge .forge-stack-actions {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.wfrp4e-npc-templates-forge .forge-mini-action {
+  min-height: 24px;
+  padding: 0 7px;
+  font-size: 11px;
+  line-height: 22px;
+}
+
+/* Kontekstowy pasek „Wzmocnij” */
+.wfrp4e-npc-templates-forge .forge-quickbar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px 6px;
+  border: 1px solid var(--npct-border);
+  border-radius: 5px;
+  background: var(--npct-surface);
+}
+
+.wfrp4e-npc-templates-forge .forge-quickbar h4,
+.wfrp4e-npc-templates-forge .forge-shortcuts h5 {
+  margin: 0;
+  border: none;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.78;
+}
+
+.wfrp4e-npc-templates-forge .forge-quick-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.wfrp4e-npc-templates-forge .forge-boost {
+  display: inline-flex;
+  flex: 1 1 auto;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 0 6px;
+  font-size: var(--font-size-12, 12px);
+  box-shadow: inset 0 -2px 0 var(--npct-tier-color, transparent);
+}
+
+.wfrp4e-npc-templates-forge .forge-mini .forge-boost {
+  min-height: 24px;
+  padding: 0 5px;
+  font-size: 11px;
+}
+
+.wfrp4e-npc-templates-forge .forge-boost.applied {
+  border-color: var(--npct-tier-color, var(--npct-up));
+  background: color-mix(in srgb, var(--npct-tier-color, var(--npct-up)) 20%, transparent);
+  font-weight: 600;
+}
+
+.wfrp4e-npc-templates-forge .forge-boost-check {
+  color: var(--npct-up);
+  font-size: 11px;
+}
+
+/* Filtry w 2 kompaktowych rzędach + izolacja pola wyszukiwania */
+.wfrp4e-npc-templates-forge .forge-filters {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wfrp4e-npc-templates-forge .forge-search-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wfrp4e-npc-templates-forge input[name="forge-search"] {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--npct-border-strong);
+  border-radius: 4px;
+  color: inherit;
+  font-size: var(--font-size-13, 13px);
+  background: var(--input-background-color, var(--npct-surface-strong));
+}
+
+.wfrp4e-npc-templates-forge input[name="forge-search"]::placeholder {
+  color: inherit;
+  opacity: 0.58;
+}
+
+.wfrp4e-npc-templates-forge .forge-core-toggle {
+  flex: 0 0 auto;
+  min-height: 26px;
+  padding: 0 8px;
+  font-size: 11px;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.wfrp4e-npc-templates-forge .forge-core-toggle.active {
+  border-color: var(--npct-gold);
+  background: color-mix(in srgb, var(--npct-gold) 18%, transparent);
+  font-weight: 600;
+}
+
+.wfrp4e-npc-templates-forge .forge-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.wfrp4e-npc-templates-forge .forge-tabs {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.wfrp4e-npc-templates-forge .forge-tiers {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  align-items: center;
+}
+
+.wfrp4e-npc-templates-forge .forge-tabs button,
+.wfrp4e-npc-templates-forge .forge-tiers button {
+  min-height: 24px;
+  padding: 0 6px;
+  font-size: 11px;
+  line-height: 22px;
+}
+
+.wfrp4e-npc-templates-forge .forge-tabs button {
+  flex: 1 1 auto;
+}
+
+.wfrp4e-npc-templates-forge .forge-tiers button {
+  min-width: 24px;
+  padding: 0 4px;
+}
+
+.wfrp4e-npc-templates-forge .forge-tabs button.active {
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 var(--npct-gold);
+}
+
+.wfrp4e-npc-templates-forge .forge-tiers button.active {
+  color: #fff;
+  background: var(--npct-tier-color);
+  border-color: var(--npct-tier-color);
+}
+
+/* Katalog szablonów */
+.wfrp4e-npc-templates-forge .forge-list {
+  flex: 1;
+  min-height: 140px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.wfrp4e-npc-templates-forge .forge-mini-list {
+  flex: 0 1 auto;
+  max-height: 220px;
+  min-height: 80px;
+}
+
+.wfrp4e-npc-templates-forge .forge-group {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 4px 4px 2px;
+  border-bottom: 1px solid var(--npct-border);
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  font-size: var(--font-size-11, 11px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--npct-sticky-bg);
+}
+
+.wfrp4e-npc-templates-forge .forge-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 2px;
+  border-radius: 4px;
+}
+
+.wfrp4e-npc-templates-forge .forge-row:hover {
+  background: var(--npct-surface-hover);
+  box-shadow: inset 2px 0 0 var(--npct-tier-color, transparent);
+}
+
+.wfrp4e-npc-templates-forge .forge-row.selected {
+  background: color-mix(in srgb, var(--npct-tier-color, var(--npct-gold)) 18%, transparent);
+  box-shadow: inset 3px 0 0 var(--npct-tier-color, var(--npct-gold));
+}
+
+.wfrp4e-npc-templates-forge .forge-row.unmet {
+  opacity: 0.65;
+}
+
+.wfrp4e-npc-templates-forge .forge-row-select {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 2px 4px;
+  border: none;
+  border-radius: 3px;
+  color: inherit;
+  font-size: var(--font-size-13, 13px);
+  text-align: left;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+/* Ciemny żelazny medalion gwarantuje widoczność białych ikon SVG także w Light Mode */
+.wfrp4e-npc-templates-forge .forge-row-select img,
+.wfrp4e-npc-templates-forge .forge-preview header img {
+  flex: 0 0 auto;
+  padding: 2px;
+  border: 1px solid color-mix(in srgb, var(--npct-tier-color, var(--npct-tier-ext)) 55%, #000);
+  border-radius: 4px;
+  background: var(--npct-medallion-bg);
+}
+
+.wfrp4e-npc-templates-forge .forge-row-select img {
+  width: 24px;
+  height: 24px;
+}
+
+.wfrp4e-npc-templates-forge .forge-preview header img {
+  width: 34px;
+  height: 34px;
+}
+
+.wfrp4e-npc-templates-forge .forge-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wfrp4e-npc-templates-forge .forge-req-lock {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.wfrp4e-npc-templates-forge .forge-star,
+.wfrp4e-npc-templates-forge .forge-quick {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  line-height: 1;
+  opacity: 0.35;
+}
+
+.wfrp4e-npc-templates-forge .forge-star {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.wfrp4e-npc-templates-forge .forge-star.active {
+  color: var(--npct-gold);
+  opacity: 1;
+}
+
+.wfrp4e-npc-templates-forge .forge-quick.applied {
+  color: var(--npct-up);
+  border-color: color-mix(in srgb, var(--npct-up) 60%, var(--npct-border));
+  opacity: 1;
+}
+
+.wfrp4e-npc-templates-forge .forge-row:hover :is(.forge-star, .forge-quick),
+.wfrp4e-npc-templates-forge .forge-row:focus-within :is(.forge-star, .forge-quick),
+.wfrp4e-npc-templates-forge .forge-row.selected :is(.forge-star, .forge-quick) {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .wfrp4e-npc-templates-forge .forge-star,
+  .wfrp4e-npc-templates-forge .forge-quick {
+    opacity: 0.85;
+  }
+}
+
+.wfrp4e-npc-templates-forge .forge-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 8px;
+  text-align: center;
+  opacity: 0.78;
+}
+
+.wfrp4e-npc-templates-forge .forge-clear-filters {
+  min-height: 26px;
+  padding: 0 10px;
+  font-size: var(--font-size-12, 12px);
+}
+
+/* Prawa kolumna: 3 niezależne strefy flex (Inspektor, Scroll Podglądu, Stopka) */
 .wfrp4e-npc-templates-forge .forge-side {
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-height: 0;
   padding-left: 10px;
-  overflow-y: auto;
-  border-left: 1px solid rgb(0 0 0 / 25%);
+  overflow: hidden;
+  border-left: 1px solid var(--npct-border);
 }
 
 .wfrp4e-npc-templates-forge .forge-current {
-  padding: 6px;
-  border: 1px solid rgb(0 0 0 / 20%);
+  flex: 0 0 auto;
+  padding: 6px 8px;
+  border: 1px solid var(--npct-border);
   border-radius: 5px;
-  background: rgb(0 0 0 / 6%);
+  background: var(--npct-surface);
 }
 
 .wfrp4e-npc-templates-forge .forge-current header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
   margin-bottom: 4px;
 }
 
 .wfrp4e-npc-templates-forge .forge-current header h4 {
-  flex: 1;
   margin: 0;
   border: none;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.78;
+}
+
+.wfrp4e-npc-templates-forge .forge-current-actor {
   font-size: var(--font-size-12, 12px);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-weight: 600;
 }
 
-.wfrp4e-npc-templates-forge .forge-current header select {
-  max-width: 55%;
-  height: 22px;
+/* Combat-Impact Delta Strip */
+.wfrp4e-npc-templates-forge .forge-impact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 5px;
 }
 
-.wfrp4e-npc-templates-forge .forge-current h5 {
-  margin: 6px 0 2px;
-  border: none;
-  font-size: var(--font-size-11, 11px);
-  text-transform: uppercase;
-  opacity: 0.7;
+.wfrp4e-npc-templates-forge .forge-impact-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border: 1px solid var(--npct-border);
+  border-radius: 10px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  background: var(--npct-surface-strong);
 }
 
+.wfrp4e-npc-templates-forge .forge-impact-pill.changed {
+  border-color: color-mix(in srgb, var(--npct-up) 50%, var(--npct-border));
+}
+
+.wfrp4e-npc-templates-forge .forge-impact-pill em,
+.wfrp4e-npc-templates-forge .forge-current em {
+  font-style: normal;
+  font-weight: 700;
+}
+
+.wfrp4e-npc-templates-forge .forge-impact-pill em.up,
+.wfrp4e-npc-templates-forge .forge-current em.up {
+  color: var(--npct-up);
+}
+
+.wfrp4e-npc-templates-forge .forge-impact-pill em.down,
+.wfrp4e-npc-templates-forge .forge-current em.down {
+  color: var(--npct-down);
+}
+
+/* Siatka 2×5 cech ze sztywnym układem 2-wierszowym */
 .wfrp4e-npc-templates-forge .forge-stat-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -86,50 +632,88 @@
 
 .wfrp4e-npc-templates-forge .forge-stat {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px;
-  padding: 2px 4px;
+  flex-direction: column;
+  gap: 1px;
+  padding: 2px 5px;
+  border: 1px solid transparent;
   border-radius: 3px;
   font-size: var(--font-size-12, 12px);
-  background: rgb(255 255 255 / 6%);
+  font-variant-numeric: tabular-nums;
+  background: var(--npct-surface-strong);
 }
 
-.wfrp4e-npc-templates-forge .forge-stat b {
-  width: 100%;
-  font-size: var(--font-size-10, 10px);
-  opacity: 0.7;
+.wfrp4e-npc-templates-forge .forge-stat.changed.up {
+  border-color: color-mix(in srgb, var(--npct-up) 45%, transparent);
 }
 
-.wfrp4e-npc-templates-forge .forge-stat small {
-  opacity: 0.6;
+.wfrp4e-npc-templates-forge .forge-stat.changed.down {
+  border-color: color-mix(in srgb, var(--npct-down) 45%, transparent);
 }
 
-.wfrp4e-npc-templates-forge .forge-current em {
-  font-style: normal;
-  font-weight: bold;
+.wfrp4e-npc-templates-forge .forge-stat-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px;
 }
 
-.wfrp4e-npc-templates-forge .forge-current em.up {
-  color: #3f8f4f;
+.wfrp4e-npc-templates-forge .forge-stat-head b {
+  font-size: 10px;
+  opacity: 0.72;
 }
 
-.wfrp4e-npc-templates-forge .forge-current em.down {
-  color: #b03a2e;
+.wfrp4e-npc-templates-forge .forge-stat-head small {
+  font-size: 10px;
+  opacity: 0.72;
+}
+
+.wfrp4e-npc-templates-forge .forge-stat-val {
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .wfrp4e-npc-templates-forge .forge-current-line {
-  margin: 2px 0;
+  margin: 4px 0 0;
   font-size: var(--font-size-12, 12px);
+}
+
+/* Zwijane szczegóły karty */
+.wfrp4e-npc-templates-forge .forge-details {
+  margin-top: 4px;
+}
+
+.wfrp4e-npc-templates-forge .forge-details summary {
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.wfrp4e-npc-templates-forge .forge-details-body {
+  max-height: 150px;
+  overflow-y: auto;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--npct-border);
+}
+
+.wfrp4e-npc-templates-forge .forge-current h5 {
+  margin: 5px 0 2px;
+  border: none;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  opacity: 0.72;
 }
 
 .wfrp4e-npc-templates-forge .forge-skill-list {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0 10px;
+  gap: 1px 10px;
   margin: 0;
   padding: 0;
   font-size: var(--font-size-12, 12px);
+  font-variant-numeric: tabular-nums;
   list-style: none;
 }
 
@@ -142,26 +726,25 @@
 /* Podgląd szablonu */
 .wfrp4e-npc-templates-forge .forge-preview {
   display: flex;
+  flex: 1;
   flex-direction: column;
+  min-height: 0;
 }
 
 .wfrp4e-npc-templates-forge .forge-preview-empty {
   justify-content: center;
   text-align: center;
-  opacity: 0.7;
+  opacity: 0.72;
 }
 
 .wfrp4e-npc-templates-forge .forge-preview header {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 8px;
+  padding-bottom: 6px;
   margin-bottom: 6px;
-}
-
-.wfrp4e-npc-templates-forge .forge-preview header img {
-  width: 36px;
-  height: 36px;
-  border: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--npct-tier-color, var(--npct-border)) 45%, transparent);
 }
 
 .wfrp4e-npc-templates-forge .forge-preview header h3 {
@@ -170,34 +753,52 @@
   border: none;
 }
 
-.wfrp4e-npc-templates-forge .forge-preview-body {
+.wfrp4e-npc-templates-forge .forge-preview-scroll {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .wfrp4e-npc-templates-forge .forge-description {
   margin-bottom: 6px;
   font-style: italic;
-  opacity: 0.85;
+  opacity: 0.88;
 }
 
 .wfrp4e-npc-templates-forge .forge-description p {
-  margin: 0;
+  margin: 0 0 4px;
 }
 
-/* Podpowiedź dla MG w podglądzie */
+/* Podpowiedź i konflikt warstwy w podglądzie */
 .wfrp4e-npc-templates-forge .forge-hint {
   display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
   gap: 6px;
-  margin-bottom: 8px;
-  padding: 4px 6px;
-  border-left: 3px solid #c9a03a;
+  margin: 0 0 6px;
+  padding: 5px 7px;
+  border-left: 3px solid var(--npct-gold);
   border-radius: 3px;
   font-size: var(--font-size-12, 12px);
-  background: rgb(201 160 58 / 12%);
+  background: color-mix(in srgb, var(--npct-gold) 12%, transparent);
 }
 
 .wfrp4e-npc-templates-forge .forge-hint p {
   margin: 0;
+}
+
+.wfrp4e-npc-templates-forge .forge-conflict {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.wfrp4e-npc-templates-forge .forge-swap-btn {
+  margin-left: auto;
+  min-height: 22px;
+  padding: 0 8px;
+  font-size: 11px;
+  line-height: 20px;
 }
 
 .wfrp4e-npc-templates-forge .forge-preview section {
@@ -205,12 +806,13 @@
 }
 
 .wfrp4e-npc-templates-forge .forge-preview section h4 {
-  margin: 0 0 2px;
+  margin: 0 0 3px;
   border: none;
-  font-size: var(--font-size-12, 12px);
+  font-size: 11px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.75;
+  letter-spacing: 0.05em;
+  opacity: 0.78;
 }
 
 .wfrp4e-npc-templates-forge .forge-preview section ul {
@@ -229,202 +831,80 @@
 }
 
 .wfrp4e-npc-templates-forge .forge-stats span {
-  padding: 0 6px;
+  padding: 2px 7px;
+  border: 1px solid rgb(63 143 79 / 45%);
   border-radius: 4px;
   font-size: var(--font-size-12, 12px);
-  background: rgb(63 143 79 / 25%);
+  background: rgb(63 143 79 / 20%);
 }
 
 .wfrp4e-npc-templates-forge .forge-stats span.minus {
-  background: rgb(176 58 46 / 25%);
+  border-color: rgb(176 58 46 / 45%);
+  background: rgb(176 58 46 / 20%);
 }
 
-.wfrp4e-npc-templates-forge .forge-preview footer {
-  position: sticky;
-  bottom: 0;
-  padding: 6px 0 2px;
-  background: var(--color-cool-5, rgb(30 28 26 / 95%));
-}
-
-.wfrp4e-npc-templates-forge .forge-preview footer button {
-  width: 100%;
-}
-
-.wfrp4e-npc-templates-forge .forge-row.selected {
-  background: rgb(255 255 255 / 12%);
-  box-shadow: inset 3px 0 0 var(--npct-tier-color, transparent);
-}
-
-.wfrp4e-npc-templates-forge .forge-quick {
-  flex: 0 0 auto;
-  width: 22px;
-  height: 22px;
-  min-height: 0;
-  padding: 0;
-  line-height: 20px;
-  visibility: hidden;
-}
-
-.wfrp4e-npc-templates-forge .forge-row:hover .forge-quick,
-.wfrp4e-npc-templates-forge .forge-row.selected .forge-quick {
-  visibility: visible;
-}
-
-.wfrp4e-npc-templates-forge .forge-chip a[data-action="select"] {
-  opacity: 1;
-  text-decoration: underline dotted;
-}
-
-.wfrp4e-npc-templates-forge .forge-targets-bar {
+/* Stała stopka z głównym karmazynowo-mosiężnym CTA */
+.wfrp4e-npc-templates-forge .forge-preview-footer,
+.wfrp4e-npc-templates-forge .forge-mini-footer {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.wfrp4e-npc-templates-forge .forge-new-npc {
   flex: 0 0 auto;
-  min-height: 24px;
-  padding: 0 8px;
-  font-size: var(--font-size-12, 12px);
-  line-height: 22px;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--npct-border);
 }
 
-.wfrp4e-npc-templates-forge .forge-targets,
-.wfrp4e-npc-templates-forge .forge-warning {
-  margin: 0;
-  font-size: var(--font-size-13, 13px);
+.wfrp4e-npc-templates-forge .forge-mini-footer {
+  margin-top: auto;
 }
 
-.wfrp4e-npc-templates-forge .forge-warning {
-  color: var(--color-level-warning, #c9a03a);
+.wfrp4e-npc-templates-forge .forge-cta-primary {
+  flex: 1;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid #b8924a;
+  color: #f6eedc;
+  font-weight: 600;
+  background: linear-gradient(180deg, #6e221b, #4a1510);
 }
 
-.wfrp4e-npc-templates-forge .forge-stack h4 {
-  margin: 0 0 4px;
-  border: none;
-  font-size: var(--font-size-13, 13px);
+.wfrp4e-npc-templates-forge .forge-cta-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #832920, #5a1a14);
 }
 
-.wfrp4e-npc-templates-forge .forge-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+.wfrp4e-npc-templates-forge .forge-cta-primary:disabled {
+  opacity: 0.45;
+  filter: grayscale(0.6);
 }
 
-.wfrp4e-npc-templates-forge .forge-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 4px 1px 2px;
-  border: 1px solid rgb(0 0 0 / 25%);
-  border-radius: 4px;
-  font-size: var(--font-size-12, 12px);
+.wfrp4e-npc-templates-forge .forge-cta-secondary {
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: 0 10px;
 }
 
-.wfrp4e-npc-templates-forge .forge-chip a {
-  opacity: 0.6;
-}
-
-.wfrp4e-npc-templates-forge .forge-chip a:hover {
-  opacity: 1;
-}
-
-.wfrp4e-npc-templates-forge .forge-filters {
+/* Sekcja skrótów w Mini-HUD */
+.wfrp4e-npc-templates-forge .forge-shortcuts {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-}
-
-.wfrp4e-npc-templates-forge .forge-tabs,
-.wfrp4e-npc-templates-forge .forge-tiers {
-  display: flex;
-  gap: 3px;
-  align-items: center;
-}
-
-.wfrp4e-npc-templates-forge .forge-tabs button,
-.wfrp4e-npc-templates-forge .forge-tiers button {
-  flex: 1;
-  min-height: 24px;
-  padding: 0 4px;
-  font-size: var(--font-size-12, 12px);
-  line-height: 22px;
-}
-
-.wfrp4e-npc-templates-forge .forge-tiers span {
-  margin-right: 4px;
-  font-size: var(--font-size-12, 12px);
-}
-
-.wfrp4e-npc-templates-forge .forge-tabs button.active {
-  font-weight: bold;
-  box-shadow: inset 0 -2px 0 currentcolor;
-}
-
-.wfrp4e-npc-templates-forge .forge-tiers button.active {
-  color: #fff;
-  background: var(--npct-tier-color);
-}
-
-.wfrp4e-npc-templates-forge .forge-list {
-  flex: 1;
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
-}
-
-.wfrp4e-npc-templates-forge .forge-group {
-  position: sticky;
-  top: 0;
-  padding: 4px 2px 2px;
-  font-size: var(--font-size-11, 11px);
-  font-weight: bold;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  opacity: 0.75;
-  background: var(--color-cool-5, rgb(0 0 0 / 50%));
-}
-
-.wfrp4e-npc-templates-forge .forge-row {
-  display: flex;
-  align-items: center;
   gap: 6px;
-  padding: 2px;
-  border-radius: 3px;
-  cursor: pointer;
 }
 
-.wfrp4e-npc-templates-forge .forge-row:hover {
-  background: rgb(255 255 255 / 8%);
-  box-shadow: inset 2px 0 0 var(--npct-tier-color, transparent);
-}
-
-.wfrp4e-npc-templates-forge .forge-row img {
-  width: 24px;
-  height: 24px;
-  border: none;
-}
-
-.wfrp4e-npc-templates-forge .forge-name {
-  flex: 1;
-}
-
-.wfrp4e-npc-templates-forge .forge-empty {
-  padding: 6px 2px;
-  opacity: 0.7;
+.wfrp4e-npc-templates-forge .forge-shortcuts h5 {
+  margin-bottom: 4px;
 }
 
 /* Pigułka tieru (panel i dymek) */
 .wfrp4e-npc-templates-forge .forge-tier,
 .wfrp4e-npc-templates-tooltip .forge-tier {
-  min-width: 26px;
-  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  padding: 0 5px;
   border-radius: 8px;
   color: #fff;
   font-size: 11px;
-  font-weight: bold;
+  font-weight: 700;
   line-height: 16px;
   text-align: center;
   background: var(--npct-tier-color, #555);
@@ -447,21 +927,25 @@
   z-index: 100;
   max-width: 260px;
   padding: 6px 8px;
-  border: 1px solid rgb(0 0 0 / 60%);
+  border: 1px solid rgb(201 160 58 / 45%);
   border-radius: 5px;
   color: #eee;
+  font-family: var(--npct-ui-font);
   font-size: 12px;
   pointer-events: none;
-  background: rgb(20 18 16 / 92%);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 50%);
+  background: rgb(20 18 16 / 94%);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 55%);
 }
 
 .wfrp4e-npc-templates-tooltip h4 {
   margin: 0 0 4px;
   border: none;
-  font-size: 11px;
+  font-family: var(--npct-ui-font);
+  font-size: 10px;
+  font-weight: 700;
   text-transform: uppercase;
-  opacity: 0.7;
+  letter-spacing: 0.06em;
+  opacity: 0.78;
 }
 
 .wfrp4e-npc-templates-tooltip ul {
@@ -477,78 +961,8 @@
   margin: 2px 0;
 }
 
-/* Pasek „Wzmocnij”: szybkie szablony nad listą */
-.wfrp4e-npc-templates-forge .forge-quickbar h4,
-.wfrp4e-npc-templates-forge .forge-shortcuts h5 {
-  margin: 0 0 4px;
-  border: none;
-  font-size: var(--font-size-13, 13px);
-}
-
-.wfrp4e-npc-templates-forge .forge-quick-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.wfrp4e-npc-templates-forge .forge-boost {
-  display: inline-flex;
-  flex: 1 1 auto;
-  gap: 4px;
-  align-items: center;
-  justify-content: center;
-  min-height: 26px;
-  padding: 0 6px;
-  font-size: var(--font-size-12, 12px);
-  box-shadow: inset 0 -2px 0 var(--npct-tier-color, transparent);
-}
-
-/* Ulubione i ostatnio użyte */
-.wfrp4e-npc-templates-forge .forge-shortcuts {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-/* Przełącznik widoku „Podstawowe” / „Wszystkie” */
-.wfrp4e-npc-templates-forge .forge-views {
-  display: flex;
-  gap: 3px;
-}
-
-.wfrp4e-npc-templates-forge .forge-views button {
-  flex: 1;
-  min-height: 24px;
-  padding: 0 4px;
-  font-size: var(--font-size-12, 12px);
-  line-height: 22px;
-}
-
-.wfrp4e-npc-templates-forge .forge-views button.active {
-  font-weight: bold;
-  box-shadow: inset 0 -2px 0 currentcolor;
-}
-
-/* Gwiazdka ulubionych w wierszu listy */
-.wfrp4e-npc-templates-forge .forge-star {
-  flex: 0 0 auto;
-  width: 22px;
-  height: 22px;
-  min-height: 0;
-  padding: 0;
-  border: none;
-  line-height: 20px;
-  background: none;
-  visibility: hidden;
-}
-
-.wfrp4e-npc-templates-forge .forge-star.active {
-  color: #c9a03a;
-  visibility: visible;
-}
-
-.wfrp4e-npc-templates-forge .forge-row:hover .forge-star {
-  visibility: visible;
+.wfrp4e-npc-templates-tooltip li small {
+  opacity: 0.75;
 }
 
 /* Zewnętrzne (oficjalne) szablony: źródło podręcznika i odznaka */
@@ -558,31 +972,28 @@
   overflow: hidden;
   padding: 1px 6px;
   border-radius: 8px;
-  color: #eee;
+  color: #fff;
   font-size: 11px;
   line-height: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background: #6c5733;
+  background: var(--npct-tier-ext);
 }
 
 .wfrp4e-npc-templates-forge .forge-source-banner {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 6px;
   margin-bottom: 6px;
   padding: 4px 6px;
-  border-left: 3px solid #8a6d3b;
+  border-left: 3px solid var(--npct-tier-ext);
   border-radius: 3px;
   font-size: var(--font-size-12, 12px);
-  background: rgb(138 109 59 / 15%);
+  background: color-mix(in srgb, var(--npct-tier-ext) 16%, transparent);
 }
 
 .wfrp4e-npc-templates-forge .forge-tier-ext,
 .wfrp4e-npc-templates-tooltip .forge-tier-ext {
-  --npct-tier-color: #8a6d3b;
-}
-
-.wfrp4e-npc-templates-tooltip li small {
-  opacity: 0.75;
+  --npct-tier-color: var(--npct-tier-ext);
 }

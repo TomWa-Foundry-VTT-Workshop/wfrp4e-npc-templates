@@ -93,6 +93,10 @@
         "ApplySelected": "Od razu nałóż „{template}”",
         "Create": "Utwórz NPC",
         "Created": "Utworzono NPC: {name}.",
+        "PlaceToken": "Postaw token na aktywnej scenie",
+        "TokenCount": "Liczba tokenów",
+        "OpenSheet": "Otwórz kartę aktora",
+        "RandomName": "Losuj imię",
         "SpeciesList": {
           "Human": "Człowiek",
           "Dwarf": "Krasnolud",
@@ -102,25 +106,47 @@
         }
       },
       "Shared": "{count} zaznaczonych tokenów dzieli aktora z innym, więc zmienią się wszystkie naraz.",
+      "LinkedWarning": "Cel jest połączony z aktorem bazowym — zmiany obejmą wszystkie jego kopie.",
+      "CharacterWarning": "Uwaga: wśród celów jest postać gracza ({names}).",
       "Stack": "Szablony: {name}",
       "StackOthers": "(zmiany obejmą też pozostałe cele: {count})",
-      "StackEmpty": "Brak szablonów z tego modułu.",
+      "StackEmpty": "Brak nałożonych szablonów.",
+      "ClearStack": "Wyczyść wszystkie",
+      "ClearStackTooltip": "Zdejmij wszystkie szablony ze wszystkich zaznaczonych celów",
+      "Undo": "Cofnij",
+      "UndoTooltip": "Cofnij ostatnią operację ({template})",
+      "Undone": "Cofnięto: {template}.",
       "NoResults": "Żaden szablon nie pasuje.",
+      "ClearFilters": "Wyczyść filtry",
+      "ShortcutsEmpty": "Brak ulubionych ani ostatnio użytych szablonów. Kliknij gwiazdkę ★ przy szablonie, aby go tu przypiąć.",
       "Applied": "{template}: nałożono na {count}.",
+      "AppliedToggleRemove": "Zdejmij {template} z celów",
+      "ApplyClose": "Nałóż i zamknij",
       "BadgeTitle": "Szablony (widzi tylko MG)",
       "WorldGroup": "Świat",
+      "Mode": {
+        "ToFull": "Pełny katalog ({count})",
+        "ToMini": "Mini-HUD",
+        "ToMiniTooltip": "Przełącz na kompaktowy Mini-HUD do szybkiej gry",
+        "ToFullTooltip": "Otwórz pełny katalog z podglądem i filtrami"
+      },
+      "Mini": {
+        "SearchPlaceholder": "Szukaj i naciśnij Enter, aby nałożyć…"
+      },
       "Category": {
+        "shortcuts": "Skróty",
         "all": "Wszystkie",
         "roles": "Role",
         "tiers": "Zagrożenie",
-        "traits": "Cechy",
-        "people": "Ludzie",
+        "traits": "Modyfikatory",
+        "people": "Fachy",
         "official": "Oficjalne"
       },
       "ApplyQuick": "Nałóż od razu na cele",
       "Preview": {
         "Show": "Pokaż podgląd",
         "Empty": "Kliknij szablon, aby zobaczyć, co daje.",
+        "LoadError": "Nie udało się wczytać podglądu szablonu.",
         "Characteristics": "Cechy",
         "Skills": "Umiejętności",
         "Talents": "Talenty",
@@ -140,6 +166,9 @@
         "Pre": "Tytuł przed imieniem: {title}",
         "Post": "Po imieniu: {title}",
         "Apply": "Nałóż na cele ({count})",
+        "CreateWith": "Utwórz NPC: {template}",
+        "LayerConflict": "Ta sama warstwa co: {names} — w trybie warstw zadziała tylko wyższa wartość.",
+        "Swap": "Zamień {old} → {template}",
         "LoreNote": "Splatanie i talent magii zgodne z tradycją wybraną przy nakładaniu.",
         "ChosenDeity": "wybrane bóstwo",
         "Boost": "Tylko posiadane umiejętności",
@@ -149,17 +178,32 @@
       },
       "Current": {
         "Title": "Obecne wartości",
+        "FocusLabel": "Podglądany aktor",
         "Wounds": "Żywotność",
         "Skills": "Rozwinięcia umiejętności",
         "Talents": "Talenty",
         "Traits": "Cechy stworzeń",
+        "DetailsSummary": "Szczegóły karty",
+        "ChangedCount": "{count} zm.",
+        "FromTemplates": "Z obecnych szablonów: {delta}",
         "ModeSum": "szablony się sumują",
         "ModeMax": "szablony biorą najwyższą wartość",
         "ModeLayers": "szablony łączą się warstwami"
       },
+      "Impact": {
+        "Wounds": "Żyw",
+        "Combat": "Walka",
+        "Armour": "PZ",
+        "Fear": "Strach",
+        "Terror": "Groza",
+        "Size": "Rozmiar"
+      },
       "Quick": {
         "Title": "Wzmocnij",
-        "Tooltip": "Nałóż {template} na wszystkie cele"
+        "Tooltip": "Nałóż {template} na wszystkie cele",
+        "SwapTooltip": "Zamień {old} → {template}",
+        "RemoveTooltip": "Zdejmij {template} z celów",
+        "RequiresMissing": "Brak celów spełniających wymóg"
       },
       "Favorites": "Ulubione",
       "Recent": "Ostatnio użyte",
@@ -168,6 +212,7 @@
       "View": {
         "core": "Podstawowe",
         "all": "Wszystkie",
+        "CoreOnly": "Tylko podstawowe",
         "Hint": "Podstawowe: szablony potrzebne najczęściej. Wyszukiwanie zawsze przeszukuje wszystkie."
       }
     },

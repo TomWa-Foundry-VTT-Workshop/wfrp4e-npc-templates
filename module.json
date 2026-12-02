@@ -2,7 +2,7 @@
   "id": "wfrp4e-npc-templates",
   "title": "WFRP4e – Enemy Forge",
   "description": "Make any WFRP4e enemy tougher, or give an NPC a profession, in one click: 178 stackable templates (threat levels, monster roles, traits, magic and faith boosts, 12 professions) and a GM panel that previews them and applies them to the selected tokens. Requires the WFRP4e Core Rulebook module. English and Polish.",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "compatibility": {
     "minimum": "14",
     "verified": "14",

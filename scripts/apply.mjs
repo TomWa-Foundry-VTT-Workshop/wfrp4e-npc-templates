@@ -163,13 +163,21 @@ export function templateBoosts(template, actor) {
   return boostedSkills(boost, actor.itemTypes.skill.map((skill) => skill.name), localizeBase);
 }
 
-/** Czy aktor czaruje: ma Splatanie (dowolny wiatr), zaklęcia albo cechę Rzucanie Czarów. */
+/** Czy cecha stworzenia jest aktywna (w WFRP4e opcjonalne cechy mają system.disabled albo są na liście excludedTraits). */
+export function isActiveTrait(trait, actor = null) {
+  if (!trait) return false;
+  if (trait.system?.disabled === true || trait.disabled === true || trait.included === false) return false;
+  if (actor?.system?.excludedTraits?.includes?.(trait.id)) return false;
+  return true;
+}
+
+/** Czy aktor czaruje: ma Splatanie (dowolny wiatr), zaklęcia albo aktywną cechę Rzucanie Czarów. */
 export function hasMagic(actor) {
   if (!actor) return false;
   if (boostedSkills({ Channelling: 1 }, actor.itemTypes.skill.map((skill) => skill.name), localizeBase).length) return true;
   if (actor.itemTypes.spell?.length) return true;
   const spellcaster = localizeBase("Spellcaster");
-  return actor.itemTypes.trait.some((trait) => hasBase(trait.name, "Spellcaster") || hasBase(trait.name, spellcaster));
+  return actor.itemTypes.trait.some((trait) => isActiveTrait(trait, actor) && (hasBase(trait.name, "Spellcaster") || hasBase(trait.name, spellcaster)));
 }
 
 /** Czy aktor ma wiarę: umiejętność Modlitwa, modlitwy lub talent Błogosławieństwo/Inwokacja. */

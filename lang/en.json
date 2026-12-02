@@ -93,6 +93,10 @@
         "ApplySelected": "Apply \"{template}\" right away",
         "Create": "Create NPC",
         "Created": "Created NPC: {name}.",
+        "PlaceToken": "Place token on active scene",
+        "TokenCount": "Token count",
+        "OpenSheet": "Open actor sheet",
+        "RandomName": "Random name",
         "SpeciesList": {
           "Human": "Human",
           "Dwarf": "Dwarf",
@@ -102,25 +106,47 @@
         }
       },
       "Shared": "{count} selected tokens share an actor with another one, so they all change together.",
+      "LinkedWarning": "Target is linked to the base actor — changes affect every linked copy.",
+      "CharacterWarning": "Warning: target includes a player character ({names}).",
       "Stack": "Templates on {name}",
       "StackOthers": "(changes also apply to the other targets: {count})",
-      "StackEmpty": "No templates from this module yet.",
+      "StackEmpty": "No templates applied yet.",
+      "ClearStack": "Clear all",
+      "ClearStackTooltip": "Remove all templates from all selected targets",
+      "Undo": "Undo",
+      "UndoTooltip": "Undo last action ({template})",
+      "Undone": "Undone: {template}.",
       "NoResults": "No templates match.",
+      "ClearFilters": "Clear filters",
+      "ShortcutsEmpty": "No favourites or recent templates yet. Click ★ on a template to pin it here.",
       "Applied": "{template}: applied to {count}.",
+      "AppliedToggleRemove": "Remove {template} from targets",
+      "ApplyClose": "Apply & close",
       "BadgeTitle": "Templates (GM only)",
       "WorldGroup": "World",
+      "Mode": {
+        "ToFull": "Full catalog ({count})",
+        "ToMini": "Mini-HUD",
+        "ToMiniTooltip": "Switch to compact Mini-HUD for fast combat edits",
+        "ToFullTooltip": "Open full catalog with preview and filters"
+      },
+      "Mini": {
+        "SearchPlaceholder": "Search and press Enter to apply…"
+      },
       "Category": {
+        "shortcuts": "Quick",
         "all": "All",
         "roles": "Roles",
         "tiers": "Threat",
         "traits": "Traits",
-        "people": "People",
+        "people": "Professions",
         "official": "Official"
       },
       "ApplyQuick": "Apply now to the targets",
       "Preview": {
         "Show": "Show the preview",
         "Empty": "Click a template to see what it gives.",
+        "LoadError": "Could not load template preview.",
         "Characteristics": "Characteristics",
         "Skills": "Skills",
         "Talents": "Talents",
@@ -140,6 +166,9 @@
         "Pre": "Title before the name: {title}",
         "Post": "After the name: {title}",
         "Apply": "Apply to the targets ({count})",
+        "CreateWith": "Create NPC: {template}",
+        "LayerConflict": "Same layer as: {names} — in layer mode only the higher bonus applies.",
+        "Swap": "Swap {old} → {template}",
         "LoreNote": "Channelling and the magic talent follow the Lore chosen when applying.",
         "ChosenDeity": "chosen deity",
         "Boost": "Owned skills only",
@@ -149,17 +178,32 @@
       },
       "Current": {
         "Title": "Current values",
+        "FocusLabel": "Inspected actor",
         "Wounds": "Wounds",
         "Skills": "Skill advances",
         "Talents": "Talents",
         "Traits": "Creature traits",
+        "DetailsSummary": "Sheet details",
+        "ChangedCount": "{count} chg",
+        "FromTemplates": "From applied templates: {delta}",
         "ModeSum": "templates add up",
         "ModeMax": "templates take the highest value",
         "ModeLayers": "templates stack by layer"
       },
+      "Impact": {
+        "Wounds": "W",
+        "Combat": "Melee",
+        "Armour": "AP",
+        "Fear": "Fear",
+        "Terror": "Terror",
+        "Size": "Size"
+      },
       "Quick": {
         "Title": "Boost",
-        "Tooltip": "Apply {template} to all targets"
+        "Tooltip": "Apply {template} to all targets",
+        "SwapTooltip": "Swap {old} → {template}",
+        "RemoveTooltip": "Remove {template} from targets",
+        "RequiresMissing": "No target meets requirement"
       },
       "Favorites": "Favourites",
       "Recent": "Recently used",
@@ -168,6 +212,7 @@
       "View": {
         "core": "Essentials",
         "all": "All",
+        "CoreOnly": "Essentials only",
         "Hint": "Essentials: the templates you need most often. Searching always looks through all of them."
       }
     },

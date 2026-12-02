@@ -10,14 +10,17 @@ export const ROMAN = ["I", "II", "III", "IV", "V"];
 /** Kolejność kategorii w panelu (id z flagi szablonu). */
 export const CATEGORIES = ["roles", "tiers", "traits", "people"];
 
+/** Kategoria szybkich skrótów (ulubione i ostatnio użyte). */
+export const SHORTCUTS_CATEGORY = "shortcuts";
+
 /** Kategoria szablonów z oficjalnych modułów i ze świata. */
 export const EXTERNAL_CATEGORY = "official";
 
-/** Kolory tierów: od szarego (I) do czerwonego (V). */
-export const TIER_COLORS = [0x8a8a8a, 0x3f8f4f, 0x2f6fb0, 0x7a3fb0, 0xb03a2e];
+/** Kolory tierów: od żelaza (I) do karmazynu (V), z kontrastem WCAG AA. */
+export const TIER_COLORS = [0x635f59, 0x2e7a43, 0x28609c, 0x6e37a0, 0xa62d22];
 
 /** Neutralny kolor odznaki dla zewnętrznych szablonów bez własnego tieru. */
-export const EXTERNAL_BADGE_COLOR = 0x8a6d3b;
+export const EXTERNAL_BADGE_COLOR = 0x7a5e2e;
 
 /** Czyści prefiks nazwy modułu WFRP4e, np. "WFRP4e - Up in Arms" → "Up in Arms". */
 export function cleanSourceTitle(title) {
@@ -28,6 +31,16 @@ export function cleanSourceTitle(title) {
 export function normalizeEntryId(id, defaultPackId) {
   const value = String(id ?? "");
   return value.includes(".") ? value : `Compendium.${defaultPackId}.Item.${value}`;
+}
+
+/** Normalizuje 3- lub 4-segmentowy UUID kompendium do postaci kanonicznej Compendium.pkg.pack.Item.id. */
+export function normalizeCompendiumSource(uuid) {
+  const value = String(uuid ?? "").trim();
+  if (!value) return "";
+  if (!value.startsWith("Compendium.")) return value;
+  const parts = value.split(".");
+  if (parts.length === 4) return `Compendium.${parts[1]}.${parts[2]}.Item.${parts[3]}`;
+  return value;
 }
 
 /** Cyfra rzymska tieru albo pusty tekst dla nieznanego. */
@@ -68,7 +81,7 @@ export function filterTemplates(entries, { search = "", category = "all", tiers 
   return entries.filter((entry) => {
     if (coreOnly && !words.length && category !== EXTERNAL_CATEGORY && !entry.core) return false;
     if (category !== "all" && entry.category !== category) return false;
-    if (tiers.size && !tiers.has(entry.tier)) return false;
+    if (tiers.size && category !== EXTERNAL_CATEGORY && !tiers.has(entry.tier)) return false;
     const haystack = fold(`${stripTier(entry.name)} ${entry.group ?? ""} ${entry.source ?? ""} ${entry.subGroup ?? ""}`);
     return words.every((word) => haystack.includes(word));
   });
@@ -76,14 +89,76 @@ export function filterTemplates(entries, { search = "", category = "all", tiers 
 
 /**
  * Podsumowanie szablonów nałożonych na aktora: najwyższy tier, liczba i lista od najsilniejszego.
- * @param {{name: string, tier?: number, external?: boolean, source?: string}[]} templates
+ * @param {{name: string, tier?: number, external?: boolean, source?: string, id?: string|null, layer?: string}[]} templates
  */
 export function summarizeStack(templates) {
   const list = templates
-    .map((template) => ({ name: stripTier(template.name), tier: template.tier ?? 0, external: !!template.external, source: template.source ?? "" }))
+    .map((template) => ({
+      name: stripTier(template.name),
+      tier: template.tier ?? 0,
+      external: !!template.external,
+      source: template.source ?? "",
+      id: template.id ?? null,
+      layer: template.layer ?? ""
+    }))
     .sort((a, b) => b.tier - a.tier || a.name.localeCompare(b.name));
   const tier = list.reduce((max, entry) => Math.max(max, entry.tier), 0);
   return { tier, count: list.length, list, signature: list.map((entry) => `${entry.tier}:${entry.external ? "ext:" : ""}${entry.name}`).join("|") };
+}
+
+/** Stabilny klucz szablonu na aktorze do łączenia i usuwania na wielu celach. */
+export function templateKey({ name, external = false, sourceKey = "" }) {
+  return sourceKey || `${external ? "ext" : "mod"}:${stripTier(name)}`;
+}
+
+/**
+ * Unia stosów szablonów ze wszystkich zaznaczonych celów.
+ * Zlicza, na ilu różnych aktorach dany szablon występuje (`actorCount` / `totalActors`).
+ * @param {{name: string, tier?: number, external?: boolean, source?: string, sourceKey?: string, layer?: string, itemId?: string}[][]} actorsTemplates
+ */
+export function aggregateStack(actorsTemplates = []) {
+  const totalActors = actorsTemplates.length;
+  const groups = new Map();
+  for (const list of actorsTemplates) {
+    const seen = new Set();
+    for (const entry of list ?? []) {
+      const key = templateKey(entry);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (!groups.has(key)) {
+        groups.set(key, {
+          key,
+          name: stripTier(entry.name),
+          tier: entry.tier ?? 0,
+          external: !!entry.external,
+          source: entry.source ?? "",
+          sourceKey: entry.sourceKey ?? "",
+          layer: entry.layer ?? "",
+          actorCount: 0,
+          totalActors
+        });
+      }
+      groups.get(key).actorCount += 1;
+    }
+  }
+  return [...groups.values()].sort((a, b) => b.tier - a.tier || a.name.localeCompare(b.name));
+}
+
+/**
+ * Zwraca nałożone szablony modułu z tej samej warstwy co podglądany szablon (tylko w trybie "layers").
+ * @param {{name: string, external?: boolean, sourceKey?: string, layer?: string}[]} appliedTemplates
+ * @param {{name: string, external?: boolean, sourceKey?: string, layer?: string}|null} preview
+ * @param {string} mode
+ */
+export function findLayerConflict(appliedTemplates = [], preview = null, mode = "layers") {
+  if (mode !== "layers" || !preview || preview.external || !preview.layer) return [];
+  const previewName = stripTier(preview.name);
+  const previewKey = templateKey(preview);
+  return appliedTemplates.filter((item) => {
+    if (item.external || item.layer !== preview.layer) return false;
+    if (previewKey && item.sourceKey && item.sourceKey === previewKey) return false;
+    return stripTier(item.name) !== previewName;
+  });
 }
 
 /**
@@ -159,6 +234,7 @@ export function baseNpcData({ species = "Human", name = "", sourceData = null } 
     delete data.folder;
     delete data.sort;
     data.name = finalName;
+    if (data.prototypeToken) data.prototypeToken.name = finalName;
     return data;
   }
   const stats = BASE_SPECIES[species] ?? BASE_SPECIES.Human;
@@ -301,4 +377,100 @@ export function projectSkills(owned, added = [], mode = "layers", { layers = {},
     rows.set(name, { name, advances: before, projected });
   }
   return [...rows.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Kolejność rozmiarów WFRP4e (od 0 = Drobny po 6 = Monstrualny). */
+export const SIZE_STEPS = {
+  tiny: 0, ltl: 1, little: 1, sml: 2, small: 2, avg: 3, average: 3, lrg: 4, large: 4, enor: 5, enormous: 5, mnst: 6, monstrous: 6
+};
+
+function woundsFormula({ s = 0, t = 0, wp = 0, sizeStep = 3, hardy = 0 }) {
+  const sb = Math.floor(s / 10);
+  const tb = Math.floor(t / 10);
+  const wpb = Math.floor(wp / 10);
+  if (sizeStep <= 0) return 1;
+  if (sizeStep === 1) return Math.max(1, tb);
+  if (sizeStep === 2) return Math.max(1, 2 * tb + wpb + hardy * tb);
+  return Math.max(1, (sb + 2 * tb + wpb + hardy * tb) * (2 ** (sizeStep - 3)));
+}
+
+/**
+ * Prognoza maksymalnej Żywotności według zasad WFRP4e (SB, 2×TB, WPB, Twardziel, Rozmiar, limit `woundsMax`).
+ * Zwraca `null`, gdy wartość nie ulega zmianie.
+ */
+export function projectWounds({
+  currentMax,
+  statsBefore,
+  statsAfter,
+  sizeBefore = 3,
+  sizeAfter = sizeBefore,
+  hardyBefore = 0,
+  hardyAfter = hardyBefore,
+  existingCap = null,
+  previewCap = null
+}) {
+  if (!Number.isFinite(currentMax)) return null;
+  const cap = existingCap && previewCap ? Math.min(existingCap, previewCap) : (previewCap ?? existingCap);
+  if (cap !== null) return cap === currentMax ? null : cap;
+  const before = woundsFormula({ ...statsBefore, sizeStep: sizeBefore, hardy: hardyBefore });
+  const after = woundsFormula({ ...statsAfter, sizeStep: sizeAfter, hardy: hardyAfter });
+  const delta = after - before;
+  if (delta === 0) return null;
+  return Math.max(1, currentMax + delta);
+}
+
+/**
+ * Zwięzłe metryki wpływu bojowego do paska Combat-Impact Delta Strip.
+ */
+export function projectCombatImpact({
+  wounds = null,
+  meleeBefore = null,
+  meleeAfter = null,
+  armourBefore = 0,
+  armourAfter = armourBefore,
+  fearBefore = 0,
+  fearAfter = fearBefore,
+  terrorBefore = 0,
+  terrorAfter = terrorBefore,
+  sizeBefore = null,
+  sizeAfter = sizeBefore
+} = {}) {
+  const items = [];
+  if (wounds && Number.isFinite(wounds.max)) {
+    const projected = wounds.projected !== null && wounds.projected !== wounds.max ? wounds.projected : null;
+    items.push({ kind: "wounds", current: wounds.max, projected });
+  }
+  if (meleeBefore !== null) {
+    const projected = meleeAfter !== null && meleeAfter !== meleeBefore ? meleeAfter : null;
+    items.push({ kind: "combat", current: meleeBefore, projected });
+  }
+  if (armourBefore > 0 || armourAfter > 0) {
+    const projected = armourAfter !== armourBefore ? armourAfter : null;
+    items.push({ kind: "armour", current: armourBefore, projected });
+  }
+  if (terrorBefore > 0 || terrorAfter > 0) {
+    const projected = terrorAfter !== terrorBefore ? terrorAfter : null;
+    items.push({ kind: "terror", current: terrorBefore, projected });
+  } else if (fearBefore > 0 || fearAfter > 0) {
+    const projected = fearAfter !== fearBefore ? fearAfter : null;
+    items.push({ kind: "fear", current: fearBefore, projected });
+  }
+  if (sizeBefore && sizeAfter && sizeAfter !== sizeBefore) {
+    items.push({ kind: "size", current: sizeBefore, projected: sizeAfter });
+  }
+  return items;
+}
+
+const OLD_WORLD_NAMES = {
+  Human: ["Heinrich", "Greta", "Kaspar", "Ulrike", "Dietrich", "Maren", "Otto", "Hanna", "Aldred", "Berta"],
+  Dwarf: ["Borri", "Helga", "Grimnir", "Bardin", "Kraggi", "Olga", "Snorri", "Thorek", "Dagna", "Skaggi"],
+  Halfling: ["Milo", "Rosie", "Bungo", "Pippin", "Tilly", "Jolly", "Marigold", "Ned", "Poppy", "Samwise"],
+  "High Elf": ["Aenarion", "Alarielle", "Caledor", "Eltharion", "Lileath", "Korhil", "Teclis", "Yvraine"],
+  "Wood Elf": ["Araloth", "Naestra", "Orion", "Skaw", "Kurnous", "Daith", "Thalandor", "Drycha"]
+};
+
+/** Losuje klimatyczne imię ze Starego Świata pasujące do rasy bazowego NPC. */
+export function randomNpcName(species = "Human") {
+  const pool = OLD_WORLD_NAMES[species] ?? OLD_WORLD_NAMES.Human;
+  return pool[Math.floor(Math.random() * pool.length)];
 }

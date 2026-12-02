@@ -27,6 +27,7 @@ export const CORE_TEMPLATES = [
 
 /** Pasek „Wzmocnij” na górze Kuźni, w tej kolejności: o krok mocniej jednym kliknięciem. */
 export const QUICK_TEMPLATES = [
-  "tier-strength/seasoned", "tier-strength/elite", "tier-strength/boss", "tier-strength/legendary",
-  "magic-power/adept-mage", "magic-power/mighty-mage", "magic-power/archmage"
+  "tier-strength/minion", "tier-strength/seasoned", "tier-strength/elite", "tier-strength/boss", "tier-strength/legendary",
+  "magic-power/adept-mage", "magic-power/mighty-mage", "magic-power/archmage",
+  "faith-power/devout-priest", "faith-power/zealous-priest", "faith-power/divine-champion"
 ];

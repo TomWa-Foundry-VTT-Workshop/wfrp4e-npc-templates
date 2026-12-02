@@ -3,7 +3,7 @@
  * nic nie trafia do danych tokena ani aktora.
  */
 import { t } from "./constants.mjs";
-import { allTemplates, templateSource, templateTier } from "./forge.mjs";
+import { allTemplates, isManagedTemplate, templateSource, templateTier } from "./forge.mjs";
 import { EXTERNAL_BADGE_COLOR, TIER_COLORS, romanTier, summarizeStack } from "./forge-model.mjs";
 
 const BADGE = Symbol("wfrp4e-npc-templates.badge");
@@ -11,9 +11,19 @@ let tooltip = null;
 
 function stackOf(token) {
   return summarizeStack(allTemplates(token.actor).map((item) => {
-    const tier = templateTier(item);
-    return { name: item.name, tier, external: !tier, source: tier ? "" : templateSource(item) };
+    const managed = isManagedTemplate(item);
+    const tier = managed ? templateTier(item) : 0;
+    return { name: item.name, tier, external: !managed, source: managed ? "" : templateSource(item) };
   }));
+}
+
+function badgeScale() {
+  return Math.max(0.6, (canvas.dimensions?.size ?? 100) / 100);
+}
+
+function placeBadge(token, badge, scale) {
+  const margin = 3 * scale;
+  badge.position.set(Math.max(margin, token.w - badge.width - margin), margin);
 }
 
 /** Rysuje, zmienia albo usuwa odznakę tokena. */
@@ -26,8 +36,9 @@ export function updateBadge(token) {
     token[BADGE] = null;
     return;
   }
-  const scale = Math.max(0.6, (canvas.dimensions?.size ?? 100) / 100);
-  const key = `${stack.signature}@${scale}`;
+  const scale = badgeScale();
+  const resolution = Math.max(2, window.devicePixelRatio || 1);
+  const key = `${stack.signature}@${scale}@${resolution}`;
   if (!badge || badge.destroyed) {
     badge = new PIXI.Container();
     badge.eventMode = "none";
@@ -38,23 +49,47 @@ export function updateBadge(token) {
   if (badge.key !== key) {
     for (const child of badge.removeChildren()) child.destroy();
     const head = stack.tier ? romanTier(stack.tier) : "★";
-    const label = new PIXI.Text(stack.count > 1 ? `${head} ·${stack.count}` : head, {
-      fontFamily: "Signika", fontSize: 13 * scale, fontWeight: "700", fill: 0xffffff
+    const label = new PIXI.Text(stack.count > 1 ? `${head} ×${stack.count}` : head, {
+      fontFamily: "Signika",
+      fontSize: 13 * scale,
+      fontWeight: "700",
+      fill: 0xffffff,
+      dropShadow: true,
+      dropShadowColor: 0x000000,
+      dropShadowBlur: 1,
+      dropShadowDistance: 1,
+      dropShadowAlpha: 0.7
     });
+    label.resolution = resolution;
     const padX = 5 * scale;
     const padY = 1 * scale;
+    const width = label.width + 2 * padX;
+    const height = label.height + 2 * padY;
     const color = stack.tier ? (TIER_COLORS[stack.tier - 1] ?? 0x555555) : EXTERNAL_BADGE_COLOR;
     const background = new PIXI.Graphics();
-    background.beginFill(color, 0.95)
-      .lineStyle(1.5 * scale, 0x000000, 0.6)
-      .drawRoundedRect(0, 0, label.width + 2 * padX, label.height + 2 * padY, 6 * scale)
+    background.beginFill(color, 0.96)
+      .lineStyle(2 * scale, 0x000000, 0.85)
+      .drawRoundedRect(0, 0, width, height, 6 * scale)
       .endFill();
+    const inset = 1 * scale;
+    background.lineStyle(0.8 * scale, 0xf2e4c8, 0.45)
+      .drawRoundedRect(inset, inset, Math.max(1, width - 2 * inset), Math.max(1, height - 2 * inset), Math.max(1, 5 * scale));
     label.position.set(padX, padY);
     badge.addChild(background, label);
     badge.key = key;
   }
-  // Prawy górny róg tokena, lekko wysunięty poza krawędź
-  badge.position.set(token.w - badge.width * 0.75, -badge.height * 0.25);
+  placeBadge(token, badge, scale);
+}
+
+/** Szybko aktualizuje wyłącznie pozycję istniejącej odznaki przy przesuwaniu/odświeżaniu tokena. */
+export function positionBadge(token) {
+  if (!game.user.isGM || !token || token.destroyed) return;
+  const badge = token[BADGE];
+  if (!badge || badge.destroyed) {
+    if (token.actor) updateBadge(token);
+    return;
+  }
+  placeBadge(token, badge, badgeScale());
 }
 
 /** Odświeża odznaki wszystkich tokenów aktora na aktywnej scenie. */
@@ -63,7 +98,7 @@ export function updateActorBadges(actor) {
   for (const token of actor.getActiveTokens?.() ?? []) updateBadge(token);
 }
 
-function hideTooltip() {
+export function hideTooltip() {
   tooltip?.remove();
   tooltip = null;
 }
@@ -74,23 +109,32 @@ export function onHoverToken(token, hovered) {
   if (!game.user.isGM || !hovered || !token.actor) return;
   const stack = stackOf(token);
   if (!stack.count) return;
-  const corner = canvas.clientCoordinatesFromCanvas({ x: token.x + token.w, y: token.y });
+  const rightCorner = canvas.clientCoordinatesFromCanvas({ x: token.x + token.w, y: token.y });
+  const leftCorner = canvas.clientCoordinatesFromCanvas({ x: token.x, y: token.y });
   tooltip = document.createElement("aside");
   tooltip.className = "wfrp4e-npc-templates-tooltip";
   tooltip.innerHTML = `<h4>${t("Forge.BadgeTitle")}</h4><ul>${stack.list.map((entry) => {
     const pill = entry.external
-      ? `<span class="forge-tier forge-tier-ext"><i class="fa-solid fa-book"></i></span>`
+      ? `<span class="forge-tier forge-tier-ext"><i class="fa-solid fa-book" aria-hidden="true"></i></span>`
       : `<span class="forge-tier tier-${entry.tier}">${romanTier(entry.tier)}</span>`;
     const source = entry.external && entry.source ? ` <small>(${foundry.utils.escapeHTML(entry.source)})</small>` : "";
     return `<li>${pill}${foundry.utils.escapeHTML(entry.name)}${source}</li>`;
   }).join("")}</ul>`;
-  tooltip.style.left = `${Math.round(corner.x + 8)}px`;
-  tooltip.style.top = `${Math.round(corner.y)}px`;
   document.body.appendChild(tooltip);
+  const rect = tooltip.getBoundingClientRect();
+  const maxRight = window.innerWidth - 12;
+  let left = Math.round(rightCorner.x + 8);
+  if (left + rect.width > maxRight) {
+    left = Math.max(8, Math.round(leftCorner.x - rect.width - 8));
+  }
+  const top = Math.min(Math.max(8, Math.round(rightCorner.y)), Math.max(8, Math.round(window.innerHeight - rect.height - 8)));
+  tooltip.style.left = `${left}px`;
+  tooltip.style.top = `${top}px`;
 }
 
-/** Dymek znika przy przesuwaniu widoku i zmianie sceny. */
+/** Dymek znika przy przesuwaniu widoku, zmianie sceny lub usunięciu tokena. */
 export function installTooltipCleanup() {
   Hooks.on("canvasPan", hideTooltip);
   Hooks.on("canvasTearDown", hideTooltip);
+  Hooks.on("deleteToken", hideTooltip);
 }

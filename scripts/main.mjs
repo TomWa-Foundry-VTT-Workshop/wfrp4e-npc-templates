@@ -4,8 +4,19 @@
  */
 import { I18N, MODULE_ID, PACK_ID, log } from "./constants.mjs";
 import { checkTemplates, installApplyHooks, installCharacteristicStacking, loadNames } from "./apply.mjs";
-import { installTooltipCleanup, onHoverToken, updateActorBadges, updateBadge } from "./badge.mjs";
-import { addDirectoryButton, addHudButton, clearForgeActor, invalidateForgeEntries, refreshForge } from "./forge.mjs";
+import { installTooltipCleanup, onHoverToken, positionBadge, updateActorBadges, updateBadge } from "./badge.mjs";
+import {
+  addDirectoryButton,
+  addHudButton,
+  clearForgeActor,
+  handleCanvasTearDown,
+  handleDeletedActor,
+  handleDeletedToken,
+  invalidateForgeEntries,
+  refreshForge,
+  refreshForgeForActor,
+  refreshForgeForToken
+} from "./forge.mjs";
 
 /** Języki z gotowym tłumaczeniem kompendium (katalogi compendium/<kod>). */
 const COMPENDIUM_LANGUAGES = ["pl"];
@@ -87,31 +98,42 @@ function onStackingChange() {
 Hooks.on("renderTokenHUD", addHudButton);
 Hooks.on("renderActorDirectory", addDirectoryButton);
 Hooks.on("drawToken", updateBadge);
-Hooks.on("refreshToken", updateBadge);
+Hooks.on("refreshToken", positionBadge);
 Hooks.on("hoverToken", onHoverToken);
 Hooks.on("controlToken", (_token, controlled) => {
   if (controlled) clearForgeActor();
   refreshForge();
 });
+Hooks.on("updateToken", (tokenDoc) => refreshForgeForToken(tokenDoc));
+Hooks.on("deleteToken", (tokenDoc) => handleDeletedToken(tokenDoc));
+Hooks.on("deleteActor", (actor) => handleDeletedActor(actor));
+Hooks.on("canvasTearDown", () => handleCanvasTearDown());
 
-/** Szablon dodany albo usunięty: odznaki tokenów aktora i otwarty panel, a dla szablonu w świecie – odświeżenie listy. */
-function onTemplateChange(item) {
-  if (item.type !== "template") return;
-  if (!item.parent) {
-    invalidateForgeEntries();
-    return;
+/** Szablon lub przedmiot aktora zmieniony: odświeża odznaki przy szablonie i Kuźnię tylko dla śledzonego celu. */
+function onItemCreatedOrDeleted(item) {
+  if (item.type === "template") {
+    if (!item.parent) {
+      invalidateForgeEntries();
+      return;
+    }
+    updateActorBadges(item.parent);
   }
-  updateActorBadges(item.parent);
-  refreshForge();
+  if (item.parent) refreshForgeForActor(item.parent);
 }
-Hooks.on("createItem", onTemplateChange);
-Hooks.on("deleteItem", onTemplateChange);
-Hooks.on("updateItem", (item) => {
-  if (item.type === "template" && !item.parent) invalidateForgeEntries();
-});
 
-/* Obecne wartości w Kuźni zmieniają się chwilę po nałożeniu szablonu (system dodaje przedmioty partiami) */
-for (const hook of ["updateActor", "updateItem", "createItem", "deleteItem"]) Hooks.on(hook, () => refreshForge());
+Hooks.on("createItem", onItemCreatedOrDeleted);
+Hooks.on("deleteItem", onItemCreatedOrDeleted);
+Hooks.on("updateItem", (item) => {
+  if (item.type === "template") {
+    if (!item.parent) {
+      invalidateForgeEntries();
+      return;
+    }
+    updateActorBadges(item.parent);
+  }
+  if (item.parent) refreshForgeForActor(item.parent);
+});
+Hooks.on("updateActor", (actor) => refreshForgeForActor(actor));
 
 Hooks.once("ready", async () => {
   await loadNames();

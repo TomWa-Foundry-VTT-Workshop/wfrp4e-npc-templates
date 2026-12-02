@@ -11,7 +11,31 @@ import { TRAIT_GROUPS } from "../content/traits.mjs";
 import { CORE_TEMPLATES, QUICK_TEMPLATES } from "../content/core.mjs";
 import { accumulateRank, buildAll, buildSpellLinks, buildTraits, buildTrappings, stableId, tierSuffix } from "../tools/pack-builder.mjs";
 import { buildAvailability, buildNameMap, isAvailable, resolveName } from "../scripts/names.mjs";
-import { EXTERNAL_CATEGORY, affixesFor, baseNpcData, cleanSourceTitle, describeTemplate, filterTemplates, normalizeEntryId, projectCharacteristics, projectSkills, pushRecent, romanTier, stripTier, summarizeStack, toggleFavorite, traitCharacteristics, uniqueTargets } from "../scripts/forge-model.mjs";
+import {
+  BASE_SPECIES,
+  EXTERNAL_CATEGORY,
+  affixesFor,
+  aggregateStack,
+  baseNpcData,
+  cleanSourceTitle,
+  describeTemplate,
+  filterTemplates,
+  findLayerConflict,
+  normalizeCompendiumSource,
+  normalizeEntryId,
+  projectCharacteristics,
+  projectCombatImpact,
+  projectSkills,
+  projectWounds,
+  pushRecent,
+  randomNpcName,
+  romanTier,
+  stripTier,
+  summarizeStack,
+  toggleFavorite,
+  traitCharacteristics,
+  uniqueTargets
+} from "../scripts/forge-model.mjs";
 import { BLESS_SCRIPT, blessingsFor, deityInName, deityOptions, needsDeityChoice, withDeity, withoutBlessScript } from "../scripts/deity.mjs";
 import { ARCANE_LORES, arcaneOptions, loreOptions, loreProfile, loreSpecialisation, needsLoreChoice, withLore } from "../scripts/lore.mjs";
 import { boostedSkills, grantedItemData, keepAvailable, localizeExternalSystem, localizedSystem, maxWoundsCap, pruneChoices, splitOwnedSkills, revertUpdate, splitOwnedTraits, stackUpdate, stripAffixes, templateUpdate, traitValue, woundsAfterTemplate } from "../scripts/apply.mjs";
@@ -710,7 +734,11 @@ describe("Moc magiczna, widok podstawowy i skróty Kuźni", () => {
   it("widok podstawowy i pasek Wzmocnij wskazują istniejące szablony", () => {
     expect(built.items.filter((item) => item.flags["wfrp4e-npc-templates"].core)).toHaveLength(CORE_TEMPLATES.length);
     const quick = built.items.filter((item) => item.flags["wfrp4e-npc-templates"].quick).sort((a, b) => a.flags["wfrp4e-npc-templates"].quick - b.flags["wfrp4e-npc-templates"].quick);
-    expect(quick.map((item) => baseName(item.name))).toEqual(["Seasoned", "Elite Foe", "Boss", "Legendary", "Adept Mage", "Mighty Mage", "Archmage"]);
+    expect(quick.map((item) => baseName(item.name))).toEqual([
+      "Minion", "Seasoned", "Elite Foe", "Boss", "Legendary",
+      "Adept Mage", "Mighty Mage", "Archmage",
+      "Devout Priest", "Zealous Priest", "Divine Champion"
+    ]);
     expect(() => buildAll({ archetypes: ARCHETYPES, humanGroups: HUMAN_GROUPS, roleGroups: ROLE_GROUPS, tierGroups: TIER_GROUPS, traitGroups: TRAIT_GROUPS, powerTiers: POWER_TIERS, hints: HINTS, core: ["body/nope"], coreItems, coreTraits, addonTalents: ADDON_TALENTS })).toThrow(/body\/nope/);
   });
 
@@ -790,8 +818,8 @@ describe("Moc magiczna, widok podstawowy i skróty Kuźni", () => {
     expect(fallback.type).toBe("npc");
     expect(fallback.system.characteristics.t.initial).toBe(40);
 
-    const cloned = baseNpcData({ species: "Human", name: "Hans", sourceData: { _id: "abc", folder: "f1", sort: 100, name: "Human", type: "npc", system: { x: 1 } } });
-    expect(cloned).toEqual({ name: "Hans", type: "npc", system: { x: 1 } });
+    const cloned = baseNpcData({ species: "Human", name: "Hans", sourceData: { _id: "abc", folder: "f1", sort: 100, name: "Human", type: "npc", prototypeToken: { name: "Human" }, system: { x: 1 } } });
+    expect(cloned).toEqual({ name: "Hans", type: "npc", prototypeToken: { name: "Hans" }, system: { x: 1 } });
   });
 });
 
@@ -905,5 +933,85 @@ describe("Oficjalne i zewnętrzne szablony", () => {
     expect(maxWoundsCap([])).toBeNull();
     expect(maxWoundsCap([{ flags: {} }])).toBeNull();
     expect(maxWoundsCap([minion, { flags: { "wfrp4e-npc-templates": { managed: true, woundsMax: 5 } } }])).toBe(1);
+  });
+
+  it("pomija filtr tierów na zakładce Oficjalne i normalizuje stare UUID kompendium", () => {
+    const entries = [
+      { name: "Boss (Tier IV)", core: true, tier: 4, category: "tiers", group: "Siła" },
+      { name: "Veteran", core: false, tier: 0, category: EXTERNAL_CATEGORY, group: "Up in Arms", source: "Up in Arms", external: true }
+    ];
+    expect(filterTemplates(entries, { category: EXTERNAL_CATEGORY, tiers: new Set([4]) }).map((e) => e.name)).toEqual(["Veteran"]);
+    expect(filterTemplates(entries, { category: "tiers", tiers: new Set([3]) })).toEqual([]);
+    expect(normalizeCompendiumSource("Compendium.wfrp4e-owb1.items.xyz")).toBe("Compendium.wfrp4e-owb1.items.Item.xyz");
+    expect(normalizeCompendiumSource("Compendium.wfrp4e-owb1.items.Item.xyz")).toBe("Compendium.wfrp4e-owb1.items.Item.xyz");
+    expect(normalizeCompendiumSource("Item.local123")).toBe("Item.local123");
+    expect(normalizeCompendiumSource("")).toBe("");
+  });
+
+  it("agreguje stosy szablonów z wielu celów i wykrywa konflikty warstw", () => {
+    const union = aggregateStack([
+      [{ name: "Boss (Tier IV)", tier: 4, sourceKey: "Compendium.p.i.Item.boss" }],
+      [
+        { name: "Boss (Tier IV)", tier: 4, sourceKey: "Compendium.p.i.Item.boss" },
+        { name: "Szaman (Tier III)", tier: 3, sourceKey: "Compendium.p.i.Item.sham" }
+      ]
+    ]);
+    expect(union).toHaveLength(2);
+    expect(union[0]).toMatchObject({ name: "Boss", actorCount: 2, totalActors: 2 });
+    expect(union[1]).toMatchObject({ name: "Szaman", actorCount: 1, totalActors: 2 });
+
+    const applied = [
+      { name: "Boss (Tier IV)", external: false, sourceKey: "Compendium.p.i.Item.boss", layer: "tiers" },
+      { name: "Szaman (Tier III)", external: false, sourceKey: "Compendium.p.i.Item.sham", layer: "roles" }
+    ];
+    expect(findLayerConflict(applied, { name: "Legenda (Tier V)", external: false, sourceKey: "Compendium.p.i.Item.leg", layer: "tiers" }, "layers")).toHaveLength(1);
+    expect(findLayerConflict(applied, { name: "Boss (Tier IV)", external: false, sourceKey: "Compendium.p.i.Item.boss", layer: "tiers" }, "layers")).toEqual([]);
+    expect(findLayerConflict(applied, { name: "Legenda (Tier V)", external: false, sourceKey: "Compendium.p.i.Item.leg", layer: "tiers" }, "sum")).toEqual([]);
+    expect(findLayerConflict(applied, { name: "Official", external: true, sourceKey: "Compendium.ext.i.Item.1", layer: "" }, "layers")).toEqual([]);
+  });
+
+  it("prognozuje Żywotność WFRP4e, wpływ bojowy oraz losuje imię rasowe", () => {
+    // Brak zmian → null
+    expect(projectWounds({
+      currentMax: 18,
+      statsBefore: { s: 35, t: 55, wp: 55 },
+      statsAfter: { s: 35, t: 55, wp: 55 }
+    })).toBeNull();
+    // Ork z Warlordem (S 35→40, T 55→60, WP 55→75, Large)
+    expect(projectWounds({
+      currentMax: 18,
+      statsBefore: { s: 35, t: 55, wp: 55 },
+      statsAfter: { s: 40, t: 60, wp: 75 },
+      sizeBefore: 3,
+      sizeAfter: 4,
+      hardyBefore: 0,
+      hardyAfter: 1
+    })).toBe(58);
+    // Minion cap
+    expect(projectWounds({
+      currentMax: 18,
+      statsBefore: { s: 35, t: 55, wp: 55 },
+      statsAfter: { s: 35, t: 55, wp: 55 },
+      previewCap: 1
+    })).toBe(1);
+
+    const impact = projectCombatImpact({
+      wounds: { max: 18, projected: 28 },
+      meleeBefore: 55,
+      meleeAfter: 80,
+      armourBefore: 3,
+      armourAfter: 5,
+      fearBefore: 1,
+      fearAfter: 2,
+      sizeBefore: "Przeciętny",
+      sizeAfter: "Duży"
+    });
+    expect(impact.map((m) => m.kind)).toEqual(["wounds", "combat", "armour", "fear", "size"]);
+
+    for (const species of Object.keys(BASE_SPECIES)) {
+      const name = randomNpcName(species);
+      expect(typeof name).toBe("string");
+      expect(name.length).toBeGreaterThan(0);
+    }
   });
 });
