@@ -3,14 +3,17 @@
  * nic nie trafia do danych tokena ani aktora.
  */
 import { t } from "./constants.mjs";
-import { managedTemplates, templateTier } from "./forge.mjs";
-import { TIER_COLORS, romanTier, summarizeStack } from "./forge-model.mjs";
+import { allTemplates, templateSource, templateTier } from "./forge.mjs";
+import { EXTERNAL_BADGE_COLOR, TIER_COLORS, romanTier, summarizeStack } from "./forge-model.mjs";
 
 const BADGE = Symbol("wfrp4e-npc-templates.badge");
 let tooltip = null;
 
 function stackOf(token) {
-  return summarizeStack(managedTemplates(token.actor).map((item) => ({ name: item.name, tier: templateTier(item) })));
+  return summarizeStack(allTemplates(token.actor).map((item) => {
+    const tier = templateTier(item);
+    return { name: item.name, tier, external: !tier, source: tier ? "" : templateSource(item) };
+  }));
 }
 
 /** Rysuje, zmienia albo usuwa odznakę tokena. */
@@ -34,13 +37,15 @@ export function updateBadge(token) {
   }
   if (badge.key !== key) {
     for (const child of badge.removeChildren()) child.destroy();
-    const label = new PIXI.Text(stack.count > 1 ? `${romanTier(stack.tier)} ·${stack.count}` : romanTier(stack.tier), {
+    const head = stack.tier ? romanTier(stack.tier) : "★";
+    const label = new PIXI.Text(stack.count > 1 ? `${head} ·${stack.count}` : head, {
       fontFamily: "Signika", fontSize: 13 * scale, fontWeight: "700", fill: 0xffffff
     });
     const padX = 5 * scale;
     const padY = 1 * scale;
+    const color = stack.tier ? (TIER_COLORS[stack.tier - 1] ?? 0x555555) : EXTERNAL_BADGE_COLOR;
     const background = new PIXI.Graphics();
-    background.beginFill(TIER_COLORS[stack.tier - 1] ?? 0x555555, 0.95)
+    background.beginFill(color, 0.95)
       .lineStyle(1.5 * scale, 0x000000, 0.6)
       .drawRoundedRect(0, 0, label.width + 2 * padX, label.height + 2 * padY, 6 * scale)
       .endFill();
@@ -72,8 +77,13 @@ export function onHoverToken(token, hovered) {
   const corner = canvas.clientCoordinatesFromCanvas({ x: token.x + token.w, y: token.y });
   tooltip = document.createElement("aside");
   tooltip.className = "wfrp4e-npc-templates-tooltip";
-  tooltip.innerHTML = `<h4>${t("Forge.BadgeTitle")}</h4><ul>${stack.list.map((entry) =>
-    `<li><span class="forge-tier tier-${entry.tier}">${romanTier(entry.tier)}</span>${foundry.utils.escapeHTML(entry.name)}</li>`).join("")}</ul>`;
+  tooltip.innerHTML = `<h4>${t("Forge.BadgeTitle")}</h4><ul>${stack.list.map((entry) => {
+    const pill = entry.external
+      ? `<span class="forge-tier forge-tier-ext"><i class="fa-solid fa-book"></i></span>`
+      : `<span class="forge-tier tier-${entry.tier}">${romanTier(entry.tier)}</span>`;
+    const source = entry.external && entry.source ? ` <small>(${foundry.utils.escapeHTML(entry.source)})</small>` : "";
+    return `<li>${pill}${foundry.utils.escapeHTML(entry.name)}${source}</li>`;
+  }).join("")}</ul>`;
   tooltip.style.left = `${Math.round(corner.x + 8)}px`;
   tooltip.style.top = `${Math.round(corner.y)}px`;
   document.body.appendChild(tooltip);

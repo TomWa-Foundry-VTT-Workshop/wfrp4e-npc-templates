@@ -47,19 +47,19 @@
       "description": "<p>Trzy tygodnie musztry i pożyczony hełm. Wie już, za który koniec trzymać włócznię.</p>",
       "gmdescription": "<p>Świeży żołnierz armii albo kompanii najemnej. Na oddziały; łącz z Tarczownikiem.</p>"
     },
-    "Veteran (Tier III)": {
-      "name": "Weteran (Tier III)",
+    "Veteran Soldier (Tier III)": {
+      "name": "Weteran wojenny (Tier III)",
       "description": "<p>Przeżył tyle bitew, że przestał je liczyć, a blizny zastępują mu odznaczenia.</p>",
       "gmdescription": "<p>Doświadczony żołnierz, kręgosłup oddziału. Łącz ze Starym wygą albo Czempionem.</p>"
     },
-    "Sergeant (Tier III)": {
-      "name": "Sierżant (Tier III)",
+    "Company Sergeant (Tier III)": {
+      "name": "Sierżant kompanii (Tier III)",
       "description": "<p>Głos, którego wszyscy słuchają, gdy szereg zaczyna się chwiać. Budzi większy strach niż wróg.</p>",
       "gmdescription": "<p>Prowadzi drużynę i trzyma ją w szyku. Jeden na oddział; łącz z Chorążym.</p>",
       "pre": "Sierżant"
     },
-    "Captain (Tier IV)": {
-      "name": "Kapitan (Tier IV)",
+    "Company Captain (Tier IV)": {
+      "name": "Kapitan kompanii (Tier IV)",
       "description": "<p>Dowodzi kompanią, stawia jej piwo i odpowiada za jej poległych.</p>",
       "gmdescription": "<p>Oficer w pełnej płycie, który prowadzi kompanię. Z Bossem daje dowódcę na finałową bitwę.</p>",
       "pre": "Kapitan"
@@ -295,14 +295,14 @@
     "Chieftain (Tier II)": {
       "name": "Herszt (Tier II)",
       "description": "<p>Pozostali najpierw patrzą na niego, a potem zawsze za nim idą.</p>",
-      "gmdescription": "<p>Przywódca małej bandy dowolnej rasy. Dodaj Elitę albo Bossa, gdy ma też najlepiej walczyć.</p>",
+      "gmdescription": "<p>Przywódca małej bandy dowolnej rasy. Dodaj Elitarnego albo Bossa, gdy ma też najlepiej walczyć.</p>",
       "post": "(Herszt)"
     },
-    "Warlord (Tier IV)": {
-      "name": "Wódz (Tier IV)",
+    "Warchief (Tier IV)": {
+      "name": "Wódz wojenny (Tier IV)",
       "description": "<p>Cała armia złych pomysłów, a wszystkie działają.</p>",
       "gmdescription": "<p>Przywódca armii albo dużej bandy, sam groźny w walce. Jeden na bitwę. Łącz z Bossem albo Znamieniem na finałowe starcie.</p>",
-      "post": "(Wódz)"
+      "post": "(Wódz wojenny)"
     },
     "Standard Bearer (Tier II)": {
       "name": "Chorąży (Tier II)",
@@ -328,11 +328,11 @@
       "gmdescription": "<p>Mózg zasadzki albo oblężenia, zwykle z dala od walki wręcz. Łącz ze Śliskim albo Tkaczem intryg.</p>",
       "post": "(Taktyk)"
     },
-    "Shaman (Tier III)": {
-      "name": "Szaman (Tier III)",
+    "Tribal Shaman (Tier III)": {
+      "name": "Szaman plemienny (Tier III)",
       "description": "<p>Stare kości, smród i duchy, które odpowiadają.</p>",
       "gmdescription": "<p>Plemienny czarownik ze stałymi czarami natury: gobliny, zwierzoludzie, dzicy ludzie. Z Hersztem daje szamana-wodza.</p>",
-      "post": "(Szaman)"
+      "post": "(Szaman plemienny)"
     },
     "Sorcerer (Tier IV)": {
       "name": "Czarownik (Tier IV)",
@@ -385,13 +385,13 @@
     "Champion (Tier III)": {
       "name": "Czempion (Tier III)",
       "description": "<p>Walczy za honor swojego rodzaju i jeszcze nie przegrał.</p>",
-      "gmdescription": "<p>Najlepszy wojownik grupy, który kontratakuje przy parowaniu. Jeden na grupę; łącz z Elitą albo Bossem.</p>",
+      "gmdescription": "<p>Najlepszy wojownik grupy, który kontratakuje przy parowaniu. Jeden na grupę; łącz z Elitarnym albo Bossem.</p>",
       "post": "(Czempion)"
     },
     "Bodyguard (Tier II)": {
       "name": "Ochroniarz (Tier II)",
       "description": "<p>Patrzy na ręce i wyjścia. Rozmowa rzadko go interesuje.</p>",
-      "gmdescription": "<p>Chroni przywódcę albo maga i osłania go w walce. Stawiaj obok Wodza albo Czarownika.</p>",
+      "gmdescription": "<p>Chroni przywódcę albo maga i osłania go w walce. Stawiaj obok Wodza wojennego albo Czarownika.</p>",
       "post": "(Ochroniarz)"
     },
     "Duelling Master (Tier III)": {
@@ -409,14 +409,14 @@
     "Sharpshooter (Tier III)": {
       "name": "Strzelec (Tier III)",
       "description": "<p>Wstrzymuje oddech, liczy uderzenie serca i kończy spór z daleka.</p>",
-      "gmdescription": "<p>Strzelec, który zabija z ukrycia. Daj łuk albo kuszę; łącz z Czyhającym albo Zwiadowcą.</p>",
+      "gmdescription": "<p>Strzelec, który zabija z ukrycia. Daj łuk albo kuszę; łącz z Czyhającym albo Wywiadowcą.</p>",
       "post": "(Strzelec)"
     },
-    "Skirmisher (Tier II)": {
-      "name": "Harcownik (Tier II)",
+    "Harrier (Tier II)": {
+      "name": "Zagończyk (Tier II)",
       "description": "<p>Uderza ze skraju walki i znika, zanim padnie odpowiedź.</p>",
-      "gmdescription": "<p>Ruchliwy harcownik, który nęka i ucieka. Dobry do lekkiej jazdy i jeźdźców wilków; łącz z Szybkim.</p>",
-      "post": "(Harcownik)"
+      "gmdescription": "<p>Ruchliwy zagończyk, który nęka i ucieka. Dobry do lekkiej jazdy i jeźdźców wilków; łącz z Szybkim.</p>",
+      "post": "(Zagończyk)"
     },
     "Assassin (Tier III)": {
       "name": "Zabójca (Tier III)",
@@ -424,11 +424,11 @@
       "gmdescription": "<p>Zabójca uderzający z cienia w mieście. Łącz ze Szpiegiem, Poszukiwanym albo stopniami Półświatka.</p>",
       "post": "(Zabójca)"
     },
-    "Scout (Tier II)": {
-      "name": "Zwiadowca (Tier II)",
+    "Outrider (Tier II)": {
+      "name": "Wywiadowca (Tier II)",
       "description": "<p>Zobaczył cię godzinę temu i zdążył już powiedzieć pozostałym.</p>",
       "gmdescription": "<p>Czujka, która pierwsza wypatrzy drużynę i ostrzeże resztę. Łącz z Czyhającym albo Tropicielem.</p>",
-      "post": "(Zwiadowca)"
+      "post": "(Wywiadowca)"
     },
     "Pathfinder (Tier I)": {
       "name": "Tropiciel (Tier I)",
@@ -451,14 +451,14 @@
     "Saboteur (Tier I)": {
       "name": "Sabotażysta (Tier I)",
       "description": "<p>Wczoraj most był w porządku. Tamten poprzedni też.</p>",
-      "gmdescription": "<p>Zastawia pułapki i niszczy mosty, wozy albo bramy przed walką. Łącz ze Zwiadowcą albo Przemytnikiem.</p>",
+      "gmdescription": "<p>Zastawia pułapki i niszczy mosty, wozy albo bramy przed walką. Łącz z Wywiadowcą albo Przemytnikiem.</p>",
       "post": "(Sabotażysta)"
     },
-    "Beastmaster (Tier I)": {
-      "name": "Poganiacz bestii (Tier I)",
+    "Beast Handler (Tier I)": {
+      "name": "Poganiacz (Tier I)",
       "description": "<p>Trzyma łańcuch, a to, co jest na jego końcu, jest bardzo głodne.</p>",
       "gmdescription": "<p>Prowadzi bestie bojowe albo psy. Stawiaj obok bestii ze Wściekłym albo Terytorialnym.</p>",
-      "post": "(Poganiacz bestii)"
+      "post": "(Poganiacz)"
     },
     "Rider (Tier II)": {
       "name": "Jeździec (Tier II)",
@@ -471,6 +471,11 @@
       "description": "<p>Nigdy nie podnosi głosu. Nigdy nie musi.</p>",
       "gmdescription": "<p>Śledczy z lochów, piwnic kultu i gróźb w scenach społecznych. Łącz z Zelotą kultu albo Strażnikiem miejskim.</p>",
       "post": "(Oprawca)"
+    },
+    "Minion (Tier I)": {
+      "name": "Minion (Tier I)",
+      "description": "<p>Pada od jednego celnego ciosu, ale w grupie wciąż jest groźny.</p>",
+      "gmdescription": "<p>Ustawia maksymalną Żywotność na 1 bez obniżania cech bojowych. Świetny do hord, tłumu i szybkich starć.</p>"
     },
     "Cannon Fodder (Tier I)": {
       "name": "Mięso armatnie (Tier I)",
@@ -485,22 +490,22 @@
     "Seasoned (Tier II)": {
       "name": "Zaprawiony (Tier II)",
       "description": "<p>Wie, jak trzymać gardę i kiedy odpowiedzieć ciosem.</p>",
-      "gmdescription": "<p>Bezpieczne wzmocnienie słabych wrogów z przygody (+10 WW/US, Refleks Bojowy), bez robienia z każdego statysty Elity.</p>"
+      "gmdescription": "<p>Bezpieczne wzmocnienie słabych wrogów z przygody (+10 WW/US, Refleks Bojowy), bez robienia z każdego statysty Elitarnego.</p>"
     },
-    "Elite (Tier III)": {
-      "name": "Elita (Tier III)",
+    "Elite Foe (Tier III)": {
+      "name": "Elitarny (Tier III)",
       "description": "<p>Najlepszy w oddziale i doskonale zdaje sobie z tego sprawę.</p>",
       "gmdescription": "<p>Najlepszy w oddziale. Jeden na grupę wyraźnie podnosi zagrożenie; łącz z Czempionem.</p>"
     },
     "Boss (Tier IV)": {
       "name": "Boss (Tier IV)",
       "description": "<p>Wszystko inne w tej komnacie tylko stało na drodze.</p>",
-      "gmdescription": "<p>Główny przeciwnik sceny, który przetrwa długą walkę. Łącz z rolą: Wódz, Czarownik, Nekromanta.</p>"
+      "gmdescription": "<p>Główny przeciwnik sceny, który przetrwa długą walkę. Łącz z rolą: Wódz wojenny, Czarownik, Nekromanta.</p>"
     },
     "Legendary (Tier V)": {
       "name": "Legenda (Tier V)",
       "description": "<p>Bardowie spierają się o szczegóły. Ocaleni nie spierają się o nic.</p>",
-      "gmdescription": "<p>Przeciwnik na miarę opowieści dla doświadczonej drużyny. Zwykle sam albo z Elitą jako strażą.</p>"
+      "gmdescription": "<p>Przeciwnik na miarę opowieści dla doświadczonej drużyny. Zwykle sam albo z Elitarnymi jako strażą.</p>"
     },
     "Apex Predator (Tier IV)": {
       "name": "Szczytowy drapieżnik (Tier IV)",

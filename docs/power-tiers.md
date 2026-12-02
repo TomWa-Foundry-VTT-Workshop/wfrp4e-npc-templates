@@ -1,6 +1,6 @@
 # Tiery siły szablonów (Tier I–V)
 
-Ocena siły wszystkich 178 szablonów w kompendium **WFRP4e: NPC Templates** według mechaniki WFRP4e (4. edycja). Tier mówi, **o ile groźniejszy w walce staje się aktor po nałożeniu szablonu**. Nie mówi, jak groźny jest gotowy aktor, bo to zależy od tego, na co szablon nałożysz. Siła społeczna, handlowa czy medyczna liczy się słabo, dlatego zawody niebojowe kończą na Tier II.
+Ocena siły wszystkich 179 szablonów w kompendium **WFRP4e: NPC Templates** według mechaniki WFRP4e (4. edycja). Tier mówi, **o ile groźniejszy w walce staje się aktor po nałożeniu szablonu**. Nie mówi, jak groźny jest gotowy aktor, bo to zależy od tego, na co szablon nałożysz. Siła społeczna, handlowa czy medyczna liczy się słabo, dlatego zawody niebojowe kończą na Tier II.
 
 Szablony z folderu **Siła** (Mięso armatnie → Legenda) są celowo ułożone kolejno w Tier I–V i mogą służyć za punkt odniesienia.
 
@@ -36,20 +36,21 @@ Nazwy cech stworzeń i talentów są systemowe (angielskie), tak jak w danych mo
 
 | Tier | Liczba | Szablony |
 |---|---:|---|
-| **I** | 56 | Nocny stróż, Rabuś, Adept kultu, Traper, Majtek, Panicz, Domokrążca, Ulicznik, Zielarz, Nowicjusz, Dobosz, Podżegacz, Tropiciel, Znachor, Sabotażysta, Poganiacz bestii, Mięso armatnie, Rogaty, Pełzacz po ścianach, Przebiegły, Śliski, Czyhający, Bagienny, Ludojad, Terytorialny, Zepsuty rozpustnik, Tkacz intryg, Sługa wampira, Donosiciel szczuroludzi, Głupi, Chuchro, Tchórz, Pijak, Ranny, Zadżumiony, Jednooki, Wygłodzony, Obłąkany, Garbus, Wycieńczony, Przeklęty, Straszliwie okaleczony, Karczmarz, Chłop, Skryba, Służący, Żebrak, Kuglarz, Rybak, Flisak, Bogaty mecenas, Lokalny bohater, Szpieg, Zhańbiony, Poszukiwany, Skorumpowany urzędnik |
-| **II** | 60 | Rekrut, Strażnik miejski, Bandyta, Kultysta, Przywódca kultu, Myśliwy, Przemytnik, Dworzanin, Handlarz, Kupiec, Mistrz cechu, Kieszonkowiec, Włamywacz, Cyrulik, Medyk, Doktor medycyny, Uczeń maga, Kapłan, Herszt, Chorąży, Taktyk, Akolita, Prorok, Tarczownik, Ochroniarz, Zabijaka, Harcownik, Zwiadowca, Truciciel, Jeździec, Oprawca, Stary wyga, Zaprawiony, Gorliwy kapłan, Wprawny mag, Silny, Olbrzymi, Brutalny, Szybki, Zahartowany, Jadowity, Gruboskóry, Biczujący ogon, Skrzydlaty, Fanatyk, Wściekły, Eteryczna osłona, Pożeracz czarów, Naznaczony przez Chaos, Obżarty spaczeniem, Spaczony, Zaprzysiężony krwi, Pobłogosławiony zarazą, Wiedźma, Sługa nekromanty, Ożywiony, Grobowy chłód, Krwiopijca, Kowal, Górnik, Woźnica, Rzeźnik |
-| **III** | 36 | Weteran, Sierżant, Sierżant straży, Kapitan straży, Rozbójnik, Zelota kultu, Strażnik dróg, Łupieżca, Szyper, Pojedynkowicz, Wielmoża, Szef gangu, Czeladnik magii, Arcykapłan, Szaman, Nekromanta, Mroczny kapłan, Osiłek, Berserker, Czempion, Mistrz fechtunku, Strzelec, Zabójca, Elita, Potężny mag, Żarliwy kapłan, Żelaznoskóry, Ziejący ogniem, Ziejący mrozem, Ziejący trucizną, Ziejący burzą, Spojrzenie Kamienia, Znamię Rozkoszy, Znamię Przemiany, Ciało pomiotu |
-| **IV** | 20 | Kapitan, Herszt bandy, Pogromca bestii, Czarodziej, Mistrz magii, Kapłan wojownik, Wódz, Czarownik, Boss, Arcymag, Wybraniec bogów, Szczytowy drapieżnik, Zmora magów, Prastary, Znamię Boga Krwi, Znamię Rozkładu, Opętany przez demona, Widmowy, Pan Kurhanu |
+| **I** | 57 | Nocny stróż, Rabuś, Adept kultu, Traper, Majtek, Panicz, Domokrążca, Ulicznik, Zielarz, Nowicjusz, Dobosz, Podżegacz, Tropiciel, Znachor, Sabotażysta, Poganiacz, Minion, Mięso armatnie, Rogaty, Pełzacz po ścianach, Przebiegły, Śliski, Czyhający, Bagienny, Ludojad, Terytorialny, Zepsuty rozpustnik, Tkacz intryg, Sługa wampira, Donosiciel szczuroludzi, Głupi, Chuchro, Tchórz, Pijak, Ranny, Zadżumiony, Jednooki, Wygłodzony, Obłąkany, Garbus, Wycieńczony, Przeklęty, Straszliwie okaleczony, Karczmarz, Chłop, Skryba, Służący, Żebrak, Kuglarz, Rybak, Flisak, Bogaty mecenas, Lokalny bohater, Szpieg, Zhańbiony, Poszukiwany, Skorumpowany urzędnik |
+| **II** | 60 | Rekrut, Strażnik miejski, Bandyta, Kultysta, Przywódca kultu, Myśliwy, Przemytnik, Dworzanin, Handlarz, Kupiec, Mistrz cechu, Kieszonkowiec, Włamywacz, Cyrulik, Medyk, Doktor medycyny, Uczeń maga, Kapłan, Herszt, Chorąży, Taktyk, Akolita, Prorok, Tarczownik, Ochroniarz, Zabijaka, Zagończyk, Wywiadowca, Truciciel, Jeździec, Oprawca, Stary wyga, Zaprawiony, Gorliwy kapłan, Wprawny mag, Silny, Olbrzymi, Brutalny, Szybki, Zahartowany, Jadowity, Gruboskóry, Biczujący ogon, Skrzydlaty, Fanatyk, Wściekły, Eteryczna osłona, Pożeracz czarów, Naznaczony przez Chaos, Obżarty spaczeniem, Spaczony, Zaprzysiężony krwi, Pobłogosławiony zarazą, Wiedźma, Sługa nekromanty, Ożywiony, Grobowy chłód, Krwiopijca, Kowal, Górnik, Woźnica, Rzeźnik |
+| **III** | 36 | Weteran wojenny, Sierżant kompanii, Sierżant straży, Kapitan straży, Rozbójnik, Zelota kultu, Strażnik dróg, Łupieżca, Szyper, Pojedynkowicz, Wielmoża, Szef gangu, Czeladnik magii, Arcykapłan, Szaman plemienny, Nekromanta, Mroczny kapłan, Osiłek, Berserker, Czempion, Mistrz fechtunku, Strzelec, Zabójca, Elitarny, Potężny mag, Żarliwy kapłan, Żelaznoskóry, Ziejący ogniem, Ziejący mrozem, Ziejący trucizną, Ziejący burzą, Spojrzenie Kamienia, Znamię Rozkoszy, Znamię Przemiany, Ciało pomiotu |
+| **IV** | 20 | Kapitan kompanii, Herszt bandy, Pogromca bestii, Czarodziej, Mistrz magii, Kapłan wojownik, Wódz wojenny, Czarownik, Boss, Arcymag, Wybraniec bogów, Szczytowy drapieżnik, Zmora magów, Prastary, Znamię Boga Krwi, Znamię Rozkładu, Opętany przez demona, Widmowy, Pan Kurhanu |
 | **V** | 6 | Legenda, Nemezis, Nie do zabicia, Plaga prowincji, Wcielona zagłada, Niezniszczalny truposz |
 
 ## Poziom zagrożenia
 
 | Szablon (EN / PL) | Grupa | Tier | Punkty | Uzasadnienie |
 |---|---|:-:|---:|---|
+| Minion / Minion | Siła | **I** | -5 | ustawia maksymalną Żywotność na 1 bez obniżania cech bojowych |
 | Cannon Fodder / Mięso armatnie | Siła | **I** | -4.8 | WW-10, US-10, SW-10 |
 | Grizzled / Stary wyga | Siła | **II** | 3.5 | WW+5, Zw-5, SW+10 — *korekta: Siła: stopień II* |
 | Seasoned / Zaprawiony | Siła | **II** | 7.6 | WW+10, US+10, Wt+5, SW+5; Unik+10, Opanowanie+10; Combat Reflexes |
-| Elite / Elita | Siła | **III** | 11.5 | Elite (+20 WW/US/SW); Combat Reflexes, Strike Mighty Blow |
+| Elite Foe / Elitarny | Siła | **III** | 11.5 | Elite (+20 WW/US/SW); Combat Reflexes, Strike Mighty Blow |
 | Boss / Boss | Siła | **IV** | 24.4 | WW+20, US+10, SW+10; Tough (+10 Wt/SW), Die Hard, Fear 1; Combat Master, Combat Reflexes, Strike Mighty Blow, Iron Will |
 | Legendary / Legenda | Siła | **V** | 57.5 | WW+20, US+15, S+15, Wt+20, I+15, SW+20; Champion, Hardy, Die Hard, Immunity to Psychology, Ward 8, Terror 2; Combat Master, Combat Reflexes, Strike Mighty Blow ×2, Strike to Injure, Whirlwind of Death |
 | Apex Predator / Szczytowy drapieżnik | Zguba bohaterów | **IV** | 22.9 | S+10, I+15; Elite, Fast, Tracker, Fear 3; Strike Mighty Blow, Strike to Injure, Combat Reflexes |
@@ -70,12 +71,12 @@ Nazwy cech stworzeń i talentów są systemowe (angielskie), tak jak w danych mo
 | Szablon (EN / PL) | Grupa | Tier | Punkty | Uzasadnienie |
 |---|---|:-:|---:|---|
 | Chieftain / Herszt | Dowódcy | **II** | 8 | WW+5; Leader, Fear 1; War Leader |
-| Warlord / Wódz | Dowódcy | **IV** | 23.6 | WW+10, S+5, Wt+5, SW+10; Leader, Champion, Fear 2; War Leader, Combat Reflexes, Strike Mighty Blow |
+| Warchief / Wódz wojenny | Dowódcy | **IV** | 23.6 | WW+10, S+5, Wt+5, SW+10; Leader, Champion, Fear 2; War Leader, Combat Reflexes, Strike Mighty Blow |
 | Standard Bearer / Chorąży | Dowódcy | **II** | 7.2 | Wt+5, SW+10 |
 | Drummer / Dobosz | Dowódcy | **I** | 3.2 | I+5, SW+5 |
 | Agitator / Podżegacz | Dowódcy | **I** | 3.8 | Ogd+10, Int+5 |
 | Tactician / Taktyk | Dowódcy | **II** | 6.7 | I+10, Int+10; Cunning |
-| Shaman / Szaman | Magia i wiara | **III** | 12.3 | Int+5, SW+10; Magical; Petty Magic; 6 stałe zaklęcia/modlitwy |
+| Tribal Shaman / Szaman plemienny | Magia i wiara | **III** | 12.3 | Int+5, SW+10; Magical; Petty Magic; 6 stałe zaklęcia/modlitwy |
 | Sorcerer / Czarownik | Magia i wiara | **IV** | 18.9 | Int+15, SW+15; Magical; Petty Magic, Arcane Magic (wybór); 5 czary tajemne, 3 proste — *korekta: 5 czarów tajemnych i 3 proste* |
 | Acolyte / Akolita | Magia i wiara | **II** | 7 | Int+5, SW+5; Petty Magic; 4 stałe zaklęcia/modlitwy |
 | Necromancer / Nekromanta | Magia i wiara | **III** | 15.1 | Int+10, SW+15, Ogd-5; Magical, Fear 1; Petty Magic; 6 stałe zaklęcia/modlitwy |
@@ -89,14 +90,14 @@ Nazwy cech stworzeń i talentów są systemowe (angielskie), tak jak w danych mo
 | Duelling Master / Mistrz fechtunku | Pierwsza linia | **III** | 11.1 | WW+15, Zw+10, I+5; Riposte |
 | Brawler / Zabijaka | Pierwsza linia | **II** | 7.6 | S+5, Wt+5, I+5 |
 | Sharpshooter / Strzelec | Dystans i zasadzka | **III** | 9.2 | US+15, I+5; Accurate Shot, Sure Shot, Marksman |
-| Skirmisher / Harcownik | Dystans i zasadzka | **II** | 6 | US+5, I+5, Zw+10; Step Aside |
+| Harrier / Zagończyk | Dystans i zasadzka | **II** | 6 | US+5, I+5, Zw+10; Step Aside |
 | Assassin / Zabójca | Dystans i zasadzka | **III** | 9.3 | WW+10, I+10, Zw+10; Strike to Injure, Careful Strike |
-| Scout / Zwiadowca | Dystans i zasadzka | **II** | 4.2 | I+10, Zw+5 |
+| Outrider / Wywiadowca | Dystans i zasadzka | **II** | 4.2 | I+10, Zw+5 |
 | Pathfinder / Tropiciel | Dystans i zasadzka | **I** | 3.8 | I+5, Zw+5 |
 | Healer / Znachor | Wsparcie | **I** | 2.6 | Int+5, SW+5 |
 | Poisoner / Truciciel | Wsparcie | **II** | 4.3 | Zr+10, Int+5; Venom 1 |
 | Saboteur / Sabotażysta | Wsparcie | **I** | 2.7 | Zr+10, I+5 |
-| Beastmaster / Poganiacz bestii | Wsparcie | **I** | 3.8 | SW+10, Ogd+5 |
+| Beast Handler / Poganiacz | Wsparcie | **I** | 3.8 | SW+10, Ogd+5 |
 | Rider / Jeździec | Wsparcie | **II** | 4.5 | WW+5, Zw+5, SW+5 |
 | Torturer / Oprawca | Wsparcie | **II** | 6.5 | Zr+5, SW+10; Frightening |
 
@@ -174,9 +175,9 @@ Nazwy cech stworzeń i talentów są systemowe (angielskie), tak jak w danych mo
 | Szablon (EN / PL) | Grupa | Tier | Punkty | Uzasadnienie |
 |---|---|:-:|---:|---|
 | Recruit / Rekrut | Żołnierz (stopień 1) | **II** | 4.1 | WW+5, Wt+5 |
-| Veteran / Weteran | Żołnierz (stopień 2) | **III** | 13.8 | WW+10, Wt+10, SW+5, I+5; Strike Mighty Blow; pancerz: Shield, Mail Shirt |
-| Sergeant / Sierżant | Żołnierz (stopień 3) | **III** | 24 | WW+15, Wt+10, SW+10, I+5, Ogd+10; Strike Mighty Blow, Reaction Strike (wybór); pancerz: Shield, Mail Coat, Mail Coif, Plate Breastplate — *korekta: człowiek bez cech stworzeń* |
-| Captain / Kapitan | Żołnierz (stopień 4) | **IV** | 39 | WW+25, Wt+10, SW+10, I+10, Ogd+15, Int+10; Strike Mighty Blow ×2, War Leader, Combat Master, Reaction Strike (wybór); pancerz: Shield, Plate Breastplate, Plate Helm, Mail Coat, Plate Leggings, Plate Bracers — *korekta: szczyt ludzkiej walki: pełna płyta, Combat Master* |
+| Veteran Soldier / Weteran wojenny | Żołnierz (stopień 2) | **III** | 13.8 | WW+10, Wt+10, SW+5, I+5; Strike Mighty Blow; pancerz: Shield, Mail Shirt |
+| Company Sergeant / Sierżant kompanii | Żołnierz (stopień 3) | **III** | 24 | WW+15, Wt+10, SW+10, I+5, Ogd+10; Strike Mighty Blow, Reaction Strike (wybór); pancerz: Shield, Mail Coat, Mail Coif, Plate Breastplate — *korekta: człowiek bez cech stworzeń* |
+| Company Captain / Kapitan kompanii | Żołnierz (stopień 4) | **IV** | 39 | WW+25, Wt+10, SW+10, I+10, Ogd+15, Int+10; Strike Mighty Blow ×2, War Leader, Combat Master, Reaction Strike (wybór); pancerz: Shield, Plate Breastplate, Plate Helm, Mail Coat, Plate Leggings, Plate Bracers — *korekta: szczyt ludzkiej walki: pełna płyta, Combat Master* |
 | Night Watchman / Nocny stróż | Straż miejska (stopień 1) | **I** | 2.8 | I+5, SW+5 |
 | Watchman / Strażnik miejski | Straż miejska (stopień 2) | **II** | 8.2 | I+5, SW+5, WW+5, Ogd+5, Wt+5 |
 | Watch Sergeant / Sierżant straży | Straż miejska (stopień 3) | **III** | 13.3 | I+5, SW+10, WW+10, Ogd+10, Wt+5, Int+5; pancerz: Mail Shirt |

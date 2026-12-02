@@ -4,7 +4,7 @@
  */
 export const HINTS = {
   // Role – dowódcy
-  "role-command/chieftain": ["Leader of a small band of any race. Add Elite or Boss when the leader should also be the best fighter.", "Przywódca małej bandy dowolnej rasy. Dodaj Elitę albo Bossa, gdy ma też najlepiej walczyć."],
+  "role-command/chieftain": ["Leader of a small band of any race. Add Elite Foe or Boss when the leader should also be the best fighter.", "Przywódca małej bandy dowolnej rasy. Dodaj Elitarnego albo Bossa, gdy ma też najlepiej walczyć."],
   "role-command/warlord": ["Leader of an army or a large warband; already a strong fighter. One per battle. Pairs with Boss or a Mark for a final fight.", "Przywódca armii albo dużej bandy, sam groźny w walce. Jeden na bitwę. Łącz z Bossem albo Znamieniem na finałowe starcie."],
   "role-command/standard-bearer": ["Holds the unit together and keeps it from routing. Pairs with Shield Bearer or Grizzled.", "Trzyma oddział w kupie i nie pozwala mu uciec. Łącz ze Starym wygą albo Tarczownikiem."],
   "role-command/drummer": ["Musician of a unit or a war party; supports, does not fight. Use one per larger group.", "Muzyk oddziału albo bandy; wspiera, nie walczy. Jeden na większą grupę."],
@@ -21,30 +21,31 @@ export const HINTS = {
   "role-front/thug": ["Big, strong muscle that hits hard and thinks little. Pairs with Brutish or Mighty for a heavy hitter.", "Silny osiłek, który mocno bije i mało myśli. Z Brutalnym albo Silnym daje ciężkiego zabijakę."],
   "role-front/shield-bearer": ["Line infantry that holds a position. Use for whole units; pairs with Recruit or Grizzled.", "Piechota liniowa, która trzyma pozycję. Na całe oddziały; łącz z Rekrutem albo Starym wygą."],
   "role-front/berserker": ["Frenzied melee fighter who will not stop. Pairs with Fanatic, Blood-Sworn or the Mark of the Blood God.", "Szaleniec walki wręcz, którego nic nie zatrzyma. Łącz z Fanatykiem, Zaprzysiężonym krwi albo Znamieniem Boga Krwi."],
-  "role-front/champion": ["Best fighter of a group who counterattacks when parrying. One per group; pairs with Elite or Boss.", "Najlepszy wojownik grupy, który kontratakuje przy parowaniu. Jeden na grupę; łącz z Elitą albo Bossem."],
-  "role-front/bodyguard": ["Protects a leader or caster and covers them in a fight. Put next to a Warlord or Sorcerer.", "Chroni przywódcę albo maga i osłania go w walce. Stawiaj obok Wodza albo Czarownika."],
+  "role-front/champion": ["Best fighter of a group who counterattacks when parrying. One per group; pairs with Elite Foe or Boss.", "Najlepszy wojownik grupy, który kontratakuje przy parowaniu. Jeden na grupę; łącz z Elitarnym albo Bossem."],
+  "role-front/bodyguard": ["Protects a leader or caster and covers them in a fight. Put next to a Warchief or Sorcerer.", "Chroni przywódcę albo maga i osłania go w walce. Stawiaj obok Wodza wojennego albo Czarownika."],
   "role-front/duelling-master": ["Skilled fencer for a duel or a refined villain. Pairs with Duellist or Noble Lord.", "Mistrz szermierki do pojedynku albo wytwornego złoczyńcy. Łącz z Pojedynkowiczem albo Wielmożą."],
   "role-front/brawler": ["Street fighter for tavern brawls and gangs. Pairs with Gang Boss or Urchin.", "Uliczny zabijaka do karczemnych bójek i gangów. Łącz z Szefem gangu albo Ulicznikiem."],
   // Role – dystans i zasadzka
-  "role-ambush/sharpshooter": ["Ranged killer who shoots from cover. Give a bow or crossbow; pairs with Lurker or Scout.", "Strzelec, który zabija z ukrycia. Daj łuk albo kuszę; łącz z Czyhającym albo Zwiadowcą."],
-  "role-ambush/skirmisher": ["Mobile fighter who harasses and retreats. Good for light cavalry and wolf riders; pairs with Swift.", "Ruchliwy harcownik, który nęka i ucieka. Dobry do lekkiej jazdy i jeźdźców wilków; łącz z Szybkim."],
+  "role-ambush/sharpshooter": ["Ranged killer who shoots from cover. Give a bow or crossbow; pairs with Lurker or Outrider.", "Strzelec, który zabija z ukrycia. Daj łuk albo kuszę; łącz z Czyhającym albo Wywiadowcą."],
+  "role-ambush/skirmisher": ["Mobile fighter who harasses and retreats. Good for light cavalry and wolf riders; pairs with Swift.", "Ruchliwy zagończyk, który nęka i ucieka. Dobry do lekkiej jazdy i jeźdźców wilków; łącz z Szybkim."],
   "role-ambush/assassin": ["Killer who strikes from the shadows in a city. Pairs with Spy, Wanted or the Underworld ranks.", "Zabójca uderzający z cienia w mieście. Łącz ze Szpiegiem, Poszukiwanym albo stopniami Półświatka."],
   "role-ambush/scout": ["Lookout who spots the party first and warns the others. Pairs with Lurker or Pathfinder.", "Czujka, która pierwsza wypatrzy drużynę i ostrzeże resztę. Łącz z Czyhającym albo Tropicielem."],
   "role-ambush/pathfinder": ["Tracker on the party's trail across the wild. Pairs with Man-Eater or Apex Predator for a hunt.", "Tropiciel idący po śladach drużyny przez dzicz. Z Ludojadem albo Szczytowym drapieżnikiem daje polowanie."],
   // Role – wsparcie
   "role-support/healer": ["Field medic who keeps the others standing. Put one in a larger group to make a fight last longer.", "Polowy medyk, który trzyma innych na nogach. Jeden w większej grupie przedłuża walkę."],
   "role-support/poisoner": ["Assassin with poisoned blades; adds Venom. Pairs with Assassin or Cult Leader.", "Truciciel z zatrutymi ostrzami; daje Jad. Łącz z Zabójcą albo Przywódcą kultu."],
-  "role-support/saboteur": ["Sets traps and wrecks bridges, carts or gates before the fight. Pairs with Scout or Smuggler.", "Zastawia pułapki i niszczy mosty, wozy albo bramy przed walką. Łącz ze Zwiadowcą albo Przemytnikiem."],
+  "role-support/saboteur": ["Sets traps and wrecks bridges, carts or gates before the fight. Pairs with Outrider or Smuggler.", "Zastawia pułapki i niszczy mosty, wozy albo bramy przed walką. Łącz z Wywiadowcą albo Przemytnikiem."],
   "role-support/beastmaster": ["Handles war beasts or hounds. Put next to beasts with Rabid or Territorial.", "Prowadzi bestie bojowe albo psy. Stawiaj obok bestii ze Wściekłym albo Terytorialnym."],
   "role-support/rider": ["Mounted fighter. The skill is Ride (Horse); change it to the mount's kind for wolves or boars.", "Wojownik konny. Umiejętność to Jeździectwo (Koń); dla wilków albo dzików zmień rodzaj wierzchowca."],
   "role-support/torturer": ["Interrogator for prisons, cult cellars and threats in social scenes. Pairs with Cult Zealot or Watchman.", "Śledczy z lochów, piwnic kultu i gróźb w scenach społecznych. Łącz z Zelotą kultu albo Strażnikiem miejskim."],
   // Poziom zagrożenia – siła
+  "tier-strength/minion": ["Sets maximum Wounds to 1 without lowering combat stats. Great for hordes, crowds and fast fights.", "Ustawia maksymalną Żywotność na 1 bez obniżania cech bojowych. Świetny do hord, tłumu i szybkich starć."],
   "tier-strength/cannon-fodder": ["Weak mook that falls fast. Use for crowds the party should cut through.", "Słaby statysta, który szybko pada. Na tłumy, przez które drużyna ma się przebić."],
   "tier-strength/grizzled": ["Experienced old hand, hard to surprise. Put one in a group of Cannon Fodder or Recruits.", "Doświadczony wyga, trudny do zaskoczenia. Jeden w grupie Mięsa armatniego albo Rekrutów."],
-  "tier-strength/seasoned": ["Safe step-up for weak adventure foes (+10 WS/BS, Combat Reflexes) without turning every mook into an Elite.", "Bezpieczne wzmocnienie słabych wrogów z przygody (+10 WW/US, Refleks Bojowy), bez robienia z każdego statysty Elity."],
+  "tier-strength/seasoned": ["Safe step-up for weak adventure foes (+10 WS/BS, Combat Reflexes) without turning every mook into an Elite Foe.", "Bezpieczne wzmocnienie słabych wrogów z przygody (+10 WW/US, Refleks Bojowy), bez robienia z każdego statysty Elitarnego."],
   "tier-strength/elite": ["Best of the unit. One per group lifts its danger noticeably; pairs with Champion.", "Najlepszy w oddziale. Jeden na grupę wyraźnie podnosi zagrożenie; łącz z Czempionem."],
-  "tier-strength/boss": ["Main enemy of a scene who survives a long fight. Combine with a role: Warlord, Sorcerer, Necromancer.", "Główny przeciwnik sceny, który przetrwa długą walkę. Łącz z rolą: Wódz, Czarownik, Nekromanta."],
-  "tier-strength/legendary": ["Story-level foe for an experienced party. Usually alone or with Elite guards.", "Przeciwnik na miarę opowieści dla doświadczonej drużyny. Zwykle sam albo z Elitą jako strażą."],
+  "tier-strength/boss": ["Main enemy of a scene who survives a long fight. Combine with a role: Warchief, Sorcerer, Necromancer.", "Główny przeciwnik sceny, który przetrwa długą walkę. Łącz z rolą: Wódz wojenny, Czarownik, Nekromanta."],
+  "tier-strength/legendary": ["Story-level foe for an experienced party. Usually alone or with Elite Foe guards.", "Przeciwnik na miarę opowieści dla doświadczonej drużyny. Zwykle sam albo z Elitarnymi jako strażą."],
   // Poziom zagrożenia – zguba bohaterów
   "bane/apex-predator": ["Monster that hunts the party across a whole session. Pairs with Lurker or Winged.", "Potwór, który poluje na drużynę przez całą sesję. Łącz z Czyhającym albo Skrzydlatym."],
   "bane/nemesis": ["Recurring villain who has prepared for the party and will escape to return. Add Boss and a role.", "Powracający złoczyńca, który przygotował się na drużynę i ucieknie, by wrócić. Dodaj Bossa i rolę."],

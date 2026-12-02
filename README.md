@@ -2,7 +2,7 @@
 
 **English** | [Polski](README.pl.md)
 
-**Make any enemy tougher, or give an NPC a profession, in one click.** Select a goblin, click Boss, and it is the one in charge. Select a nameless guard, click Watchman, and it has the skills, talents and gear of the job. 178 templates stack on any actor, and the Enemy Forge shows what each one does before you apply it.
+**Make any enemy tougher, or give an NPC a profession, in one click.** Select a goblin, click Boss, and it is the one in charge. Select a nameless guard, click Watchman, and it has the skills, talents and gear of the job. 179 templates stack on any actor, and the Enemy Forge shows what each one does before you apply it.
 
 ![The Enemy Forge with a template preview](docs/screenshots/forge-preview.png)
 
@@ -18,26 +18,26 @@
 
 ## What's inside
 
-The **WFRP4e: Enemy Forge Templates** compendium is built for making enemies quickly. Drop templates onto any actor and combine them: Goblin plus Shaman makes a goblin shaman, and Goblin plus Warlord plus Elite makes the one in charge.
+The **WFRP4e: Enemy Forge Templates** compendium is built for making enemies quickly. Drop templates onto any actor and combine them: Goblin plus Tribal Shaman makes a goblin shaman, and Goblin plus Warchief plus Elite Foe makes the one in charge.
 
 | Folder | The question it answers | How many to use |
 |---|---|---|
 | **Roles** (30) | Who is it in the group? | one |
-| **Threat Level** (18) | How dangerous is it? | one, plus Bane of Heroes, Magical Power or Divine Power |
+| **Threat Level** (19) | How dangerous is it? | one, plus Bane of Heroes, Magical Power or Divine Power |
 | **Traits** (64) | What is special about it? | any number |
 | **People** (66) | Do you need a ready human from scratch? | one rank, plus any background |
 
-**Roles** work on any race and add themselves to the name, for example "Goblin (Shaman)".
+**Roles** work on any race and add themselves to the name, for example "Goblin (Tribal Shaman)".
 
-- **Command:** Chieftain, Warlord, Standard Bearer, Drummer, Agitator, Tactician
-- **Magic and Faith:** Shaman, Sorcerer, Acolyte, Necromancer, Dark Priest, Prophet
+- **Command:** Chieftain, Warchief, Standard Bearer, Drummer, Agitator, Tactician
+- **Magic and Faith:** Tribal Shaman, Sorcerer, Acolyte, Necromancer, Dark Priest, Prophet
 - **Front Line:** Thug, Shield Bearer, Berserker, Champion, Bodyguard, Duelling Master, Brawler
-- **Ranged and Ambush:** Sharpshooter, Skirmisher, Assassin, Scout, Pathfinder
-- **Support:** Healer, Poisoner, Saboteur, Beastmaster, Rider, Torturer
+- **Ranged and Ambush:** Sharpshooter, Harrier, Assassin, Outrider, Pathfinder
+- **Support:** Healer, Poisoner, Saboteur, Beast Handler, Rider, Torturer
 
 Casters get a fixed set of memorised spells with no selection windows. The Sorcerer asks you to pick a Lore.
 
-**Threat Level:** Cannon Fodder, Grizzled, Seasoned, Elite, Boss, Legendary, six very strong Bane of Heroes templates, three Magical Power templates and three Divine Power templates.
+**Threat Level:** Minion, Cannon Fodder, Grizzled, Seasoned, Elite Foe, Boss, Legendary, six very strong Bane of Heroes templates, three Magical Power templates and three Divine Power templates.
 
 **Power tiers:** every template name ends with a tier from **Tier I** (cosmetic or a weakness) to **Tier V** (campaign finale), for example "Boss (Tier IV)". The tier says how much more dangerous in combat a template makes the actor.
 
@@ -57,9 +57,11 @@ Each rank already includes the lower ones along its path, so give an actor one r
 
 **Current values.** The right side of the Forge shows the selected target's characteristics (with the part that comes from templates), Wounds, skill advances, talents and creature traits. With several targets, pick which one to show. When you preview a template, characteristics (including bonuses from creature traits such as Elite or Tough) and skills also show the value after applying it.
 
-**Stacking templates.** The **Stacking templates** setting decides how several templates on one actor combine. **Layers** (the default): a role, a threat level, a rank, each group of traits and each background add up, but two templates from the same layer take the highest value. Warlord WS +10 and Boss WS +20 give WS +30, while Boss WS +20 and Legendary WS +20 give WS +20. Penalties always add up. **Add up**: everything adds. **Highest value**: only the strongest bonus and the strongest penalty count. The same goes for skill advances, talent ranks and creature traits. A skill or creature trait that two templates need stays until the last of them is removed.
+**Stacking templates.** The **Stacking templates** setting decides how several templates on one actor combine. **Layers** (the default): a role, a threat level, a rank, each group of traits and each background add up, but two templates from the same layer take the highest value. Warchief WS +10 and Boss WS +20 give WS +30, while Boss WS +20 and Legendary WS +20 give WS +20. Penalties always add up. **Add up**: everything adds. **Highest value**: only the strongest bonus and the strongest penalty count. The same goes for skill advances, talent ranks and creature traits. A skill or creature trait that two templates need stays until the last of them is removed.
 
-**Boost bar, favourites and Essentials.** The top of the Forge has a **Boost** bar: Seasoned, Elite, Boss and Legendary, and the three Magical Power templates, applied to all targets with one click. Star a template to keep it under **Favourites**; the last six applied show under **Recently used**. The list opens in the **Essentials** view, the ~60 templates needed most often (threat levels, monster roles, a few traits, the first two ranks of every profession and key townsfolk trades); **All** shows the rest, and searching always looks through all of them.
+**Boost bar, favourites and Essentials.** The top of the Forge has a **Boost** bar: Seasoned, Elite Foe, Boss and Legendary, and the three Magical Power templates, applied to all targets with one click. Star a template to keep it under **Favourites**; the last six applied show under **Recently used**. The list opens in the **Essentials** view, the ~60 templates needed most often (threat levels, monster roles, a few traits, the first two ranks of every profession and key townsfolk trades); **All** shows the rest, and searching always looks through all of them.
+
+**Official & world templates.** When any active official/add-on module or world folder contains WFRP4e `template` items, the Forge automatically lists them in a separate **Official** tab showing their source rulebook — nothing is bundled or copied into this module. In translated worlds (such as Polish), untranslated English skills, talents and lores on external templates are mapped on the fly to your active compendium language when applied. Both features can be toggled in module settings.
 
 **Magical Power and Divine Power.** Adept Mage, Mighty Mage and Archmage make a caster better at the magic it already has: every Channelling it owns (any Wind, Dhar, Waaagh!) and Language (Magick) gain advances, plus Willpower, Intelligence, Aethyric Attunement, Instinctive Diction and, for the Archmage, War Wizard and Magical. They add no new Wind, Lore or spells, and they are not applied to an actor without magic. Devout Priest, Zealous Priest and Divine Champion strengthen Pray, Willpower and Fellowship in the same way for actors who already have Pray, prayers or Bless/Invoke. Both groups have their own layers, so they stack with Boss or Legendary.
 

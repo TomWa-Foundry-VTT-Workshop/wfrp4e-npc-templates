@@ -133,7 +133,7 @@ function buildItem({ key, en, icon, folder, sort, data, description, hint, pre, 
       trappings: buildTrappings(data.gear, coreItems, key)
     },
     effects: [],
-    flags: { [MODULE_ID]: { managed: true, tier, category, layer, spells: buildSpellLinks(data.sp ?? [], coreItems, key), ...(data.lc ? { loreChoice: data.lc } : {}), ...(data.boost ? { boost: data.boost } : {}), ...(data.requires ? { requires: data.requires } : {}), ...(core ? { core: true } : {}), ...(quick ? { quick } : {}), optional: [...new Set([...data.t, ...data.tc.flat()])].filter((name) => addonTalents.has(name)) } }
+    flags: { [MODULE_ID]: { managed: true, tier, category, layer, spells: buildSpellLinks(data.sp ?? [], coreItems, key), ...(data.lc ? { loreChoice: data.lc } : {}), ...(data.boost ? { boost: data.boost } : {}), ...(data.requires ? { requires: data.requires } : {}), ...(data.woundsMax ? { woundsMax: data.woundsMax } : {}), ...(core ? { core: true } : {}), ...(quick ? { quick } : {}), optional: [...new Set([...data.t, ...data.tc.flat()])].filter((name) => addonTalents.has(name)) } }
   };
 }
 
@@ -191,7 +191,7 @@ export function buildAll({ archetypes, humanGroups = [], roleGroups = [], tierGr
     entries[en] = { name: source.pl + tierSuffix(tier), description: `<p>${source.d[1]}</p>`, gmdescription: `<p>${hint[1]}</p>`, ...(source.pre ? { pre: source.pre[1] } : {}), ...(source.post ? { post: source.post[1] } : {}) };
   };
 
-  const overlay = (item, group) => ({ c: item.c, s: item.s, t: item.t, sc: item.sc ?? [], tc: item.tc ?? [], l: item.l ?? {}, gear: item.gear ?? [], tr: item.tr ?? [], sp: item.sp ?? [], lc: item.lc, boost: item.boost, requires: item.requires ?? group?.requires ?? null });
+  const overlay = (item, group) => ({ c: item.c, s: item.s, t: item.t, sc: item.sc ?? [], tc: item.tc ?? [], l: item.l ?? {}, gear: item.gear ?? [], tr: item.tr ?? [], sp: item.sp ?? [], lc: item.lc, boost: item.boost, requires: item.requires ?? group?.requires ?? null, woundsMax: item.woundsMax ?? null });
 
   const addCategory = (category, groups, sort) => {
     folders.push(buildFolder(category, sort));

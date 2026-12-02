@@ -42,5 +42,6 @@ export function resolveName(name, { names, bases }, specialisation = (text) => t
   if (names.has(name)) return names.get(name);
   const match = name.match(SPECIALISED);
   if (match && bases.has(match[1])) return `${bases.get(match[1])} (${specialisation(match[2])})`;
+  if (bases.has(name.trim())) return bases.get(name.trim());
   return name;
 }

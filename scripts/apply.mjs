@@ -5,7 +5,7 @@ import { MODULE_ID, I18N, log, t } from "./constants.mjs";
 import { affixesFor } from "./forge-model.mjs";
 import { addRating, combineCharacteristics, missingTalents, readStack, removeRating, stackedValue, talentRequirements, talentsToRestore } from "./stacking.mjs";
 import { blessingsFor, deityInName, deityOptions, needsDeityChoice, withDeity, withoutBlessScript } from "./deity.mjs";
-import { arcaneOptions, loreOptions, loreProfile, loreSpecialisation, needsLoreChoice, withLore } from "./lore.mjs";
+import { ARCANE_LORES, LORE_SPECIALISATIONS, arcaneOptions, loreOptions, loreProfile, loreSpecialisation, needsLoreChoice, withLore } from "./lore.mjs";
 import { buildAvailability, buildNameMap, isAvailable, resolveName } from "./names.mjs";
 
 const ITEM_TYPES = ["skill", "talent", "trait", "weapon", "armour", "trapping", "ammunition", "container"];
@@ -90,6 +90,44 @@ export function localizedSystem(system, translateName, loreLabel, specification 
     "system.lores.list": system.lores.list.map((lore) => ({ ...lore, name: lore.name === "*" ? "*" : loreLabel(lore.name) })),
     "system.trappings.options": system.trappings.options.map(named)
   };
+}
+
+/**
+ * Tłumaczy nazwy umiejętności, talentów i tradycji w zewnętrznym (nieprzetłumaczonym) szablonie.
+ * Nie dotyka wyposażenia (trappings) ani efektów, bo system szuka ich po ID lub filtrach.
+ */
+export function localizeExternalSystem(system, translateName, loreLabel = (name) => name) {
+  return {
+    "system.skills.list": (system.skills?.list ?? []).map((entry) => ({ ...entry, name: translateName(entry.name) })),
+    "system.talents.list": (system.talents?.list ?? []).map((entry) => ({ ...entry, name: translateName(entry.name) })),
+    "system.lores.list": (system.lores?.list ?? []).map((lore) => ({ ...lore, name: lore.name === "*" ? "*" : loreLabel(lore.name) }))
+  };
+}
+
+function externalLoreLabel(name) {
+  const magicLores = game.wfrp4e?.config?.magicLores ?? {};
+  const raw = String(name ?? "").trim();
+  const lower = raw.toLowerCase();
+  const exactKey = Object.keys(magicLores).find((key) => key.toLowerCase() === lower);
+  if (exactKey) return magicLores[exactKey];
+  if (lower === "petty" || lower === "petty magic") {
+    const petty = game.i18n?.localize?.("WFRP4E.MagicLores.petty");
+    return petty && petty !== "WFRP4E.MagicLores.petty" ? petty : (magicLores.petty ?? raw);
+  }
+  const trimmed = lower.replace(/\s+magic$/, "");
+  const arcaneKey = Object.entries(ARCANE_LORES).find(([, info]) => info.talent.toLowerCase() === trimmed)?.[0];
+  if (arcaneKey && magicLores[arcaneKey]) return magicLores[arcaneKey];
+  const specKey = Object.entries(LORE_SPECIALISATIONS).find(([, spec]) => spec.toLowerCase() === trimmed)?.[0];
+  if (specKey && magicLores[specKey]) return magicLores[specKey];
+  return raw;
+}
+
+function localizeExternalEnabled() {
+  try {
+    return game.settings.get(MODULE_ID, "localizeExternal") !== false;
+  } catch {
+    return true;
+  }
 }
 
 /** Czy nazwa umiejętności ma daną podstawę: dokładnie albo jako specjalizacja, np. "Channelling (Aqshy)". */
@@ -303,7 +341,20 @@ async function createWithChoices(parent, source, options) {
 }
 
 function onPreCreateTemplate(item, _data, options) {
-  if (!isManaged(item) || !item.parent) return;
+  if (item?.type !== "template" || !item.parent) return;
+  if (!isManaged(item)) {
+    if (!localizeExternalEnabled()) return;
+    const source = item.toObject();
+    const update = localizeExternalSystem(source.system, translate, externalLoreLabel);
+    const skills = keepAvailable(update["system.skills.list"], ({ name: skill }) => nameExists("skill", skill));
+    const talents = keepAvailable(update["system.talents.list"], ({ name: talent }) => nameExists("talent", talent));
+    update["system.skills.list"] = skills.kept;
+    update["system.talents.list"] = talents.kept;
+    const skipped = [...skills.skipped, ...talents.skipped];
+    if (skipped.length) ui.notifications.warn(t("Notifications.Skipped", { template: item.name, items: skipped.join(", ") }));
+    item.updateSource(update);
+    return;
+  }
   // Moc magiczna i Moc wiary wzmacniają tylko to, co aktor już ma
   const requires = item.flags[MODULE_ID].requires;
   if (requires === "magic" && !hasMagic(item.parent)) {
@@ -352,6 +403,9 @@ function onPreCreateTemplate(item, _data, options) {
   const { keep: newTraits, raise } = splitOwnedTraits(update["system.traits.list"], ownedTraits);
   update["system.traits.list"] = newTraits;
   update[`flags.${MODULE_ID}.pendingTraits`] = raise;
+  if (item.flags[MODULE_ID].woundsMax && !item.parent.system?.autoCalc?.wounds) {
+    update[`flags.${MODULE_ID}.prevWoundsMax`] = item.parent.system?.status?.wounds?.max ?? null;
+  }
   item.updateSource(update);
 }
 
@@ -425,6 +479,17 @@ function onCreateTemplateTalent(item, _options, userId) {
   grantBlessings(item).catch((error) => log.error(error));
 }
 
+/** Najniższy limit maksymalnej Żywotności z aktywnych szablonów modułu, albo null. */
+export function maxWoundsCap(templates = []) {
+  let cap = null;
+  for (const template of templates) {
+    if (!isManaged(template)) continue;
+    const limit = Number(template.flags?.[MODULE_ID]?.woundsMax);
+    if (Number.isFinite(limit) && limit > 0) cap = cap === null ? limit : Math.min(cap, limit);
+  }
+  return cap;
+}
+
 /**
  * Żywotność po zmianie szablonów: po nałożeniu pełna (nowe maksimum), po usunięciu nie wyższa niż maksimum.
  * @param {{value: number, max: number}} wounds
@@ -450,19 +515,26 @@ function scheduleWounds(actor, fill) {
     woundTimers.delete(key);
     const wounds = actor.system.status?.wounds;
     if (!wounds || !Number.isFinite(wounds.max)) return;
-    const value = woundsAfterTemplate(wounds, fillNow);
-    if (value !== wounds.value) actor.update({ "system.status.wounds.value": value }, templateUpdate()).catch((error) => log.error(error));
+    const cap = maxWoundsCap(actor.itemTypes?.template ?? []);
+    let targetMax = wounds.max;
+    if (cap !== null) targetMax = cap;
+    else if (actor.system?.autoCalc?.wounds && typeof actor.system.computeWounds === "function") targetMax = actor.system.computeWounds();
+    const targetValue = woundsAfterTemplate({ value: wounds.value, max: targetMax }, fillNow);
+    const patch = {};
+    if (targetMax !== wounds.max) patch["system.status.wounds.max"] = targetMax;
+    if (targetValue !== wounds.value) patch["system.status.wounds.value"] = targetValue;
+    if (Object.keys(patch).length) actor.update(patch, templateUpdate()).catch((error) => log.error(error));
   }, 500);
   woundTimers.set(key, { timer, fill: fillNow });
 }
 
-/** Przedmiot dodany albo usunięty przez szablon modułu odświeża Żywotność aktora. */
+/** Przedmiot dodany albo usunięty przez szablon odświeża Żywotność aktora. */
 function onTemplateItem(item, options, userId, fill) {
   if (userId !== game.user.id || !item.parent) return;
   const templateId = options.fromTemplate ?? item.getFlag?.(game.system.id, "fromTemplate");
   if (!templateId) return;
   const template = item.parent.items.get(templateId);
-  if (template ? isManaged(template) : !fill) scheduleWounds(item.parent, fill);
+  if (template || !fill) scheduleWounds(item.parent, fill);
 }
 
 /** Szablon modułu, który utworzył przedmiot (inny niż podany), albo null. */
@@ -489,8 +561,9 @@ export function stackUpdate(item, { kind, value, templateId, rating, owner, mode
 
 /** Podnosi umiejętności i cechy stworzeń, które aktor już ma, według trybu łączenia. */
 function onCreateTemplate(item, _options, userId) {
-  if (!isManaged(item) || !item.parent || userId !== game.user.id) return;
+  if (item.type !== "template" || !item.parent || userId !== game.user.id) return;
   scheduleWounds(item.parent, true);
+  if (!isManaged(item)) return;
   grantSpells(item).catch((error) => log.error(error));
   const mode = stackingMode();
   const systemId = game.system.id;
@@ -605,17 +678,29 @@ async function revertTemplate(template) {
   const actor = template.parent;
   await templateItemsGone(actor, template.id);
   const { update, deletes } = revertUpdate(actor, template);
+  const hadWoundsCap = !!template.getFlag(MODULE_ID, "woundsMax") && maxWoundsCap(actor.itemTypes?.template ?? []) === null;
+  if (hadWoundsCap && !actor.system?.autoCalc?.wounds) {
+    const prev = Number(template.getFlag(MODULE_ID, "prevWoundsMax"));
+    if (Number.isFinite(prev) && prev > 0) {
+      update["system.status.wounds.max"] = prev;
+      update["system.status.wounds.value"] = prev;
+    }
+  }
   // Jedna aktualizacja zamiast kilku: system przelicza aktora tylko raz
   if (Object.keys(update).length) await actor.update(update, templateUpdate());
   if (deletes.length) await actor.deleteEmbeddedDocuments("Item", deletes, templateUpdate());
   const mode = stackingMode();
   if (mode !== "sum") await restoreTalents(actor, mode);
-  scheduleWounds(actor, false);
+  scheduleWounds(actor, hadWoundsCap);
 }
 
 /** Po usunięciu szablonu cofa dopiski w imieniu i rozwinięcia dodane do istniejących umiejętności. */
 function onDeleteTemplate(item, _options, userId) {
-  if (!isManaged(item) || !item.parent || userId !== game.user.id) return;
+  if (item.type !== "template" || !item.parent || userId !== game.user.id) return;
+  if (!isManaged(item)) {
+    scheduleWounds(item.parent, false);
+    return;
+  }
   revertTemplate(item).catch((error) => log.error(error));
 }
 
@@ -647,6 +732,14 @@ export function installCharacteristicStacking() {
     const combined = combineCharacteristics(managed.map((template) => template.system.characteristics), mode, managed.map(templateLayer));
     for (const key in this.characteristics) this.characteristics[key].modifier += combined[key] ?? 0;
   };
+  if (Object.hasOwn(proto, "computeWounds")) {
+    const originalWounds = proto.computeWounds;
+    proto.computeWounds = function computeWounds(...args) {
+      const cap = maxWoundsCap(this.parent?.itemTypes?.template ?? []);
+      if (cap !== null) return cap;
+      return originalWounds.apply(this, args);
+    };
+  }
 }
 
 export function installApplyHooks() {

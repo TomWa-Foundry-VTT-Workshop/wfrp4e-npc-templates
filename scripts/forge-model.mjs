@@ -10,8 +10,25 @@ export const ROMAN = ["I", "II", "III", "IV", "V"];
 /** Kolejność kategorii w panelu (id z flagi szablonu). */
 export const CATEGORIES = ["roles", "tiers", "traits", "people"];
 
+/** Kategoria szablonów z oficjalnych modułów i ze świata. */
+export const EXTERNAL_CATEGORY = "official";
+
 /** Kolory tierów: od szarego (I) do czerwonego (V). */
 export const TIER_COLORS = [0x8a8a8a, 0x3f8f4f, 0x2f6fb0, 0x7a3fb0, 0xb03a2e];
+
+/** Neutralny kolor odznaki dla zewnętrznych szablonów bez własnego tieru. */
+export const EXTERNAL_BADGE_COLOR = 0x8a6d3b;
+
+/** Czyści prefiks nazwy modułu WFRP4e, np. "WFRP4e - Up in Arms" → "Up in Arms". */
+export function cleanSourceTitle(title) {
+  return String(title ?? "").replace(/^WFRP4e\s*[-–:]\s*/i, "").trim();
+}
+
+/** Zapewnia pełne UUID wpisu: stare 16-znakowe ID z wersji <=0.8 mapuje na nasze kompendium. */
+export function normalizeEntryId(id, defaultPackId) {
+  const value = String(id ?? "");
+  return value.includes(".") ? value : `Compendium.${defaultPackId}.Item.${value}`;
+}
 
 /** Cyfra rzymska tieru albo pusty tekst dla nieznanego. */
 export function romanTier(tier) {
@@ -49,24 +66,24 @@ function fold(text) {
 export function filterTemplates(entries, { search = "", category = "all", tiers = new Set(), coreOnly = false } = {}) {
   const words = fold(search).split(/\s+/).filter(Boolean);
   return entries.filter((entry) => {
-    if (coreOnly && !words.length && !entry.core) return false;
+    if (coreOnly && !words.length && category !== EXTERNAL_CATEGORY && !entry.core) return false;
     if (category !== "all" && entry.category !== category) return false;
     if (tiers.size && !tiers.has(entry.tier)) return false;
-    const haystack = fold(`${stripTier(entry.name)} ${entry.group ?? ""}`);
+    const haystack = fold(`${stripTier(entry.name)} ${entry.group ?? ""} ${entry.source ?? ""} ${entry.subGroup ?? ""}`);
     return words.every((word) => haystack.includes(word));
   });
 }
 
 /**
  * Podsumowanie szablonów nałożonych na aktora: najwyższy tier, liczba i lista od najsilniejszego.
- * @param {{name: string, tier?: number}[]} templates
+ * @param {{name: string, tier?: number, external?: boolean, source?: string}[]} templates
  */
 export function summarizeStack(templates) {
   const list = templates
-    .map((template) => ({ name: stripTier(template.name), tier: template.tier ?? 0 }))
+    .map((template) => ({ name: stripTier(template.name), tier: template.tier ?? 0, external: !!template.external, source: template.source ?? "" }))
     .sort((a, b) => b.tier - a.tier || a.name.localeCompare(b.name));
   const tier = list.reduce((max, entry) => Math.max(max, entry.tier), 0);
-  return { tier, count: list.length, list, signature: list.map((entry) => `${entry.tier}:${entry.name}`).join("|") };
+  return { tier, count: list.length, list, signature: list.map((entry) => `${entry.tier}:${entry.external ? "ext:" : ""}${entry.name}`).join("|") };
 }
 
 /**
@@ -174,14 +191,32 @@ function withChoices(list, format) {
   return result;
 }
 
+function flattenTrappingText(node, gearName) {
+  if (!node) return "";
+  if (node.type === "option") return gearName(node.id) ?? "";
+  const parts = (node.options ?? []).map((child) => flattenTrappingText(child, gearName)).filter(Boolean);
+  return parts.join(node.type === "or" ? " / " : " + ");
+}
+
+function describeTrappingNode(node, gearName) {
+  if (!node) return null;
+  if (node.type === "option") return gearName(node.id);
+  if (node.type === "or") {
+    const oneOf = (node.options ?? []).map((child) => (child.type === "option" ? gearName(child.id) : flattenTrappingText(child, gearName))).filter(Boolean);
+    return oneOf.length ? { oneOf } : null;
+  }
+  const text = flattenTrappingText(node, gearName);
+  return text || null;
+}
+
 /**
  * Czytelny opis szablonu do podglądu w Kuźni.
- * @param {object} system – dane szablonu (system z dokumentu)
+ * @param {object} source – dane szablonu (system z dokumentu)
  * @param {object} [flags] – flagi modułu (spells, loreChoice)
  * @param {{translate?: (name: string) => string, abbrev?: Object<string,string>, spellName?: (uuid: string) => string,
- *   specification?: (value: string) => string, affixMode?: string, deityLabel?: string}} [options] – affixMode jak ustawienie dopisków w imieniu
+ *   specification?: (value: string) => string, affixMode?: string, deityLabel?: string, effects?: string[]}} [options] – affixMode jak ustawienie dopisków w imieniu
  */
-export function describeTemplate(source, flags = {}, { translate = (name) => name, abbrev = {}, spellName = (uuid) => uuid, specification = (value) => value, affixMode = "all", deityLabel = "?" } = {}) {
+export function describeTemplate(source, flags = {}, { translate = (name) => name, abbrev = {}, spellName = (uuid) => uuid, specification = (value) => value, affixMode = "all", deityLabel = "?", effects = [] } = {}) {
   // Jak przy nakładaniu: jeden wybór tradycji zastępuje osobne wybory Splatania, talentu magii i Nasycenia,
   // a jeden wybór bóstwa – osobne Błogosławieństwo i Inwokację
   const chooseLore = needsLoreChoice(source);
@@ -195,8 +230,11 @@ export function describeTemplate(source, flags = {}, { translate = (name) => nam
       const value = system.characteristics[key];
       return { label: abbrev[key] ?? key.toUpperCase(), value: value > 0 ? `+${value}` : String(value) };
     });
-  const skills = withChoices(system.skills?.list ?? [], ({ name, advances }) => `${translate(name)} +${advances}`);
-  const talents = withChoices(system.talents?.list ?? [], ({ name, advances }) => (advances > 1 ? `${translate(name)} ×${advances}` : translate(name)));
+  const skills = withChoices(system.skills?.list ?? [], ({ name, advances, specialisations }) => {
+    const label = specialisations > 1 ? `${translate(name)} (×${specialisations})` : translate(name);
+    return `${label} +${advances ?? 0}`;
+  });
+  const talents = withChoices(system.talents?.list ?? [], ({ name, advances }) => ((advances ?? 1) > 1 ? `${translate(name)} ×${advances}` : translate(name)));
   const traits = (system.traits?.list ?? []).map(({ name, diff }) => {
     const value = diff?.system?.specification?.value;
     return value ? `${translate(name)} ${specification(value)}` : translate(name);
@@ -208,33 +246,40 @@ export function describeTemplate(source, flags = {}, { translate = (name) => nam
     const quantity = option.diff?.system?.quantity?.value;
     return quantity ? `${translate(option.name)} ×${quantity}` : translate(option.name);
   };
-  const trappings = (system.trappings?.structure?.options ?? []).map((node) => (node.type === "or"
-    ? { oneOf: node.options.map((child) => gearName(child.id)).filter(Boolean) }
-    : gearName(node.id))).filter(Boolean);
-  const lores = (system.lores?.list ?? []).map(({ name, number }) => ({ lore: name, number }));
+  const root = system.trappings?.structure;
+  const trappings = root?.type === "or"
+    ? [describeTrappingNode(root, gearName)].filter(Boolean)
+    : (root?.options ?? []).map((node) => describeTrappingNode(node, gearName)).filter(Boolean);
+  const lores = (system.lores?.list ?? []).map(({ name, number }) => ({ lore: String(name).toLowerCase() === "petty" ? "petty" : name, number }));
   const spells = (flags.spells ?? []).map(spellName);
   // Moc magiczna: rozwinięcia tylko dla umiejętności, które aktor już ma
   const boosts = Object.entries(flags.boost ?? {}).map(([name, advances]) => `${translate(name)} +${advances}`);
   const { pre, post } = affixesFor(affixMode, system.alterName ?? {});
-  return { characteristics, skills, talents, traits, trappings, lores, spells, boosts, pre, post, loreChoice: flags.loreChoice ?? null, chooseLore, chooseDeity, requiresMagic: flags.requires === "magic", requiresFaith: flags.requires === "faith" };
+  const effectList = effects.filter(Boolean);
+  return { characteristics, skills, talents, traits, trappings, lores, spells, boosts, effects: effectList, pre, post, loreChoice: flags.loreChoice ?? null, chooseLore, chooseDeity, requiresMagic: flags.requires === "magic", requiresFaith: flags.requires === "faith", woundsMax: flags.woundsMax ?? null };
 }
 
 /**
  * Cechy aktora teraz i po nałożeniu podglądanego szablonu, według trybu łączenia.
+ * Zewnętrzne (oficjalne) szablony zawsze sumują się z naszymi warstwami (zgodnie z apply.mjs).
  * @param {Object<string, number>} values – obecne wartości cech aktora (z modyfikatorami szablonów)
  * @param {Object<string, number>[]} applied – modyfikatory szablonów modułu nałożonych na aktora
  * @param {Object<string, number>|null} preview – modyfikatory podglądanego szablonu
- * @param {{layers?: string[], previewLayer?: string, traitDelta?: Object<string, number>|null}} [options] – warstwy nałożonych szablonów (kolejność jak applied), podglądanego i cechy z cech stworzeń
+ * @param {{layers?: string[], previewLayer?: string, traitDelta?: Object<string, number>|null, externalApplied?: Object<string, number>[], previewExternal?: boolean}} [options]
  * @returns {{key: string, value: number, fromTemplates: number, projected: number|null}[]}
  */
-export function projectCharacteristics(values, applied, preview, mode = "layers", { layers = [], previewLayer = "preview", traitDelta = null } = {}) {
-  const current = combineCharacteristics(applied, mode, layers);
-  const next = preview ? combineCharacteristics([...applied, preview], mode, [...layers, previewLayer]) : current;
+export function projectCharacteristics(values, applied, preview, mode = "layers", { layers = [], previewLayer = "preview", traitDelta = null, externalApplied = [], previewExternal = false } = {}) {
+  const managedCurrent = combineCharacteristics(applied, mode, layers);
+  const extCurrent = combineCharacteristics(externalApplied, "sum");
+  const managedNext = preview && !previewExternal ? combineCharacteristics([...applied, preview], mode, [...layers, previewLayer]) : managedCurrent;
   const showPreview = !!(preview || traitDelta);
   return CHARACTERISTICS.map((key) => {
     const value = Number(values?.[key]) || 0;
-    const projected = showPreview ? value - current[key] + next[key] + (Number(traitDelta?.[key]) || 0) : null;
-    return { key, value, fromTemplates: current[key], projected: projected === value ? null : projected };
+    const fromTemplates = managedCurrent[key] + extCurrent[key];
+    const extDelta = preview && previewExternal ? (Number(preview[key]) || 0) : 0;
+    const nextTotal = managedNext[key] + extCurrent[key] + extDelta;
+    const projected = showPreview ? value - fromTemplates + nextTotal + (Number(traitDelta?.[key]) || 0) : null;
+    return { key, value, fromTemplates, projected: projected === value ? null : projected };
   });
 }
 

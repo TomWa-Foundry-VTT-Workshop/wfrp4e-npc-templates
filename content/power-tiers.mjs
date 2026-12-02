@@ -10,7 +10,7 @@ export const POWER_TIERS = {
   "role-ambush/sharpshooter": 3, "role-ambush/skirmisher": 2, "role-ambush/assassin": 3, "role-ambush/scout": 2, "role-ambush/pathfinder": 1,
   "role-support/healer": 1, "role-support/poisoner": 2, "role-support/saboteur": 1, "role-support/beastmaster": 1, "role-support/rider": 2, "role-support/torturer": 2,
   // Poziom zagrożenia
-  "tier-strength/cannon-fodder": 1, "tier-strength/grizzled": 2, "tier-strength/seasoned": 2, "tier-strength/elite": 3, "tier-strength/boss": 4, "tier-strength/legendary": 5,
+  "tier-strength/minion": 1, "tier-strength/cannon-fodder": 1, "tier-strength/grizzled": 2, "tier-strength/seasoned": 2, "tier-strength/elite": 3, "tier-strength/boss": 4, "tier-strength/legendary": 5,
   "bane/apex-predator": 4, "bane/nemesis": 5, "bane/unkillable": 5, "bane/scourge": 5, "bane/spell-breaker": 4, "bane/doom-incarnate": 5,
   "magic-power/adept-mage": 2, "magic-power/mighty-mage": 3, "magic-power/archmage": 4,
   "faith-power/devout-priest": 2, "faith-power/zealous-priest": 3, "faith-power/divine-champion": 4,

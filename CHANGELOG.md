@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.2
+- **Official and world templates in the Enemy Forge.** Templates from active official or add-on modules and from the world's items appear in a new **Official** tab, with their source book. Nothing is copied into this module. They show in the token badge with a book icon. The **Show templates from other modules and world** setting turns this off.
+- **Translated skills and talents on external templates.** In a translated world, such as Polish, English skill, talent and lore names on untranslated official templates are matched to your compendium language when applied. The **Translate skills and talents on external templates** setting turns this off.
+- **Minion**, a new threat level: maximum Wounds 1, combat characteristics unchanged. For hordes and quick fights. Also in the Essentials view.
+- Renamed templates: Warchief (was Warlord), Tribal Shaman, Harrier, Outrider, Beast Handler, Elite Foe, Veteran Soldier, Company Sergeant and Company Captain. Templates already on actors keep their old names.
+
 ## 0.9.1
 - **New name: WFRP4e – Enemy Forge** (Polish: Kuźnia przeciwnika). The module id stays `wfrp4e-npc-templates`, so installs, settings and templates on actors keep working. The compendium is now "WFRP4e: Enemy Forge Templates".
 - **WFRP4e Core Rulebook notice.** The GM gets a warning when the `wfrp4e-core` module is not active: without it, templates only change characteristics and add no talents, skills or gear. The README says the same up front.

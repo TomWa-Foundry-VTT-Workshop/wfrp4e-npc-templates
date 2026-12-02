@@ -550,3 +550,39 @@
 .wfrp4e-npc-templates-forge .forge-row:hover .forge-star {
   visibility: visible;
 }
+
+/* Zewnętrzne (oficjalne) szablony: źródło podręcznika i odznaka */
+.wfrp4e-npc-templates-forge .forge-source {
+  flex: 0 0 auto;
+  max-width: 42%;
+  overflow: hidden;
+  padding: 1px 6px;
+  border-radius: 8px;
+  color: #eee;
+  font-size: 11px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: #6c5733;
+}
+
+.wfrp4e-npc-templates-forge .forge-source-banner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 4px 6px;
+  border-left: 3px solid #8a6d3b;
+  border-radius: 3px;
+  font-size: var(--font-size-12, 12px);
+  background: rgb(138 109 59 / 15%);
+}
+
+.wfrp4e-npc-templates-forge .forge-tier-ext,
+.wfrp4e-npc-templates-tooltip .forge-tier-ext {
+  --npct-tier-color: #8a6d3b;
+}
+
+.wfrp4e-npc-templates-tooltip li small {
+  opacity: 0.75;
+}

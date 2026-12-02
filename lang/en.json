@@ -3,6 +3,7 @@
     "Title": "Enemy Forge",
     "Specialisations": {
       "Alcohol": "Alcohol",
+      "Any": "Any",
       "Beasts": "Beasts",
       "Criminals": "Criminals",
       "Cultists": "Cultists",
@@ -107,12 +108,14 @@
       "NoResults": "No templates match.",
       "Applied": "{template}: applied to {count}.",
       "BadgeTitle": "Templates (GM only)",
+      "WorldGroup": "World",
       "Category": {
         "all": "All",
         "roles": "Roles",
         "tiers": "Threat",
         "traits": "Traits",
-        "people": "People"
+        "people": "People",
+        "official": "Official"
       },
       "ApplyQuick": "Apply now to the targets",
       "Preview": {
@@ -125,6 +128,9 @@
         "Magic": "Magic",
         "Spells": "Fixed spells and prayers",
         "Trappings": "Trappings",
+        "Effects": "Effects",
+        "Source": "Source",
+        "ExternalNote": "Official or world template applied via the native WFRP4e system rules (always sums with module layers).",
         "Name": "Name",
         "OneOf": "one of: {options}",
         "Petty": "{count} Petty spells to choose",
@@ -138,7 +144,8 @@
         "ChosenDeity": "chosen deity",
         "Boost": "Owned skills only",
         "RequiresMagic": "Only strengthens magic the actor already has (Channelling, Language (Magick)): adds no new Wind, Lore or spells. Not applied to actors without magic.",
-        "RequiresFaith": "Only strengthens faith the actor already has (Pray): adds no new deity or miracles. Not applied to actors without faith."
+        "RequiresFaith": "Only strengthens faith the actor already has (Pray): adds no new deity or miracles. Not applied to actors without faith.",
+        "WoundsMax": "Sets maximum Wounds to {count}."
       },
       "Current": {
         "Title": "Current values",
@@ -178,6 +185,14 @@
         "Layers": "Layers (recommended)",
         "Sum": "Add up",
         "Max": "Highest value"
+      },
+      "ShowExternal": {
+        "Name": "Show templates from other modules and world",
+        "Hint": "Lists templates discovered in your active official/add-on compendiums and world items under the Official tab in Enemy Forge."
+      },
+      "LocalizeExternal": {
+        "Name": "Translate skills and talents on external templates",
+        "Hint": "Maps English skill, talent and lore names on untranslated external templates to your active compendium language when applying them."
       }
     }
   }

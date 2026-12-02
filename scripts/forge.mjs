@@ -5,9 +5,9 @@
 import { MODULE_ID, PACK_ID, t } from "./constants.mjs";
 import { displayName, displaySpecification, stackingMode, templateBoosts, templateLayer, templateLayers } from "./apply.mjs";
 import { readStack } from "./stacking.mjs";
-import { BASE_SPECIES, CATEGORIES, baseNpcData, describeTemplate, filterTemplates, projectCharacteristics, projectSkills, pushRecent, romanTier, stripTier, summarizeStack, toggleFavorite, traitCharacteristics, uniqueTargets } from "./forge-model.mjs";
+import { BASE_SPECIES, CATEGORIES, EXTERNAL_CATEGORY, baseNpcData, cleanSourceTitle, describeTemplate, filterTemplates, normalizeEntryId, projectCharacteristics, projectSkills, pushRecent, romanTier, stripTier, summarizeStack, toggleFavorite, traitCharacteristics, uniqueTargets } from "./forge-model.mjs";
 
-/** Ustawienia klienta MG: widok listy, ulubione i ostatnio użyte szablony (id dokumentów kompendium). */
+/** Ustawienia klienta MG: widok listy, ulubione i ostatnio użyte szablony (uuid dokumentów kompendium). */
 const setting = (key, fallback) => {
   try { return game.settings.get(MODULE_ID, key) ?? fallback; } catch { return fallback; }
 };
@@ -15,35 +15,113 @@ const setting = (key, fallback) => {
 const { ApplicationV2 } = foundry.applications.api;
 const escape = (text) => foundry.utils.escapeHTML(String(text ?? ""));
 
+/** Czy szablon należy do naszego modułu. */
+export function isManagedTemplate(item) {
+  return item?.flags?.[MODULE_ID]?.managed === true;
+}
+
 /** Szablony modułu nałożone na aktora. */
 export function managedTemplates(actor) {
-  return (actor?.itemTypes?.template ?? []).filter((item) => item.flags?.[MODULE_ID]?.managed === true);
+  return (actor?.itemTypes?.template ?? []).filter(isManagedTemplate);
+}
+
+/** Wszystkie szablony nałożone na aktora (nasze i zewnętrzne). */
+export function allTemplates(actor) {
+  return actor?.itemTypes?.template ?? [];
+}
+
+/** Nazwa podręcznika źródłowego dla zewnętrznego szablonu. */
+export function templateSource(item) {
+  if (isManagedTemplate(item)) return "";
+  const src = item?._stats?.compendiumSource ?? "";
+  if (src.startsWith("Compendium.")) {
+    const [, pkg, pack] = src.split(".");
+    const packObj = game.packs.get(`${pkg}.${pack}`);
+    return cleanSourceTitle(game.modules.get(pkg)?.title ?? packObj?.metadata?.label ?? pkg);
+  }
+  return t("Forge.WorldGroup");
 }
 
 /** Tier szablonu z flagi; starsze kopie bez flagi rozpoznajemy po dopisku w nazwie. */
 export function templateTier(item) {
+  if (!isManagedTemplate(item)) return 0;
   const tier = item.flags?.[MODULE_ID]?.tier;
   if (tier) return tier;
   const roman = item.name.match(/\(Tier ([IVX]+)\)$/)?.[1];
   return roman ? ["I", "II", "III", "IV", "V"].indexOf(roman) + 1 : 0;
 }
 
-/** Wpisy panelu z indeksu kompendium (nazwy i foldery już po tłumaczeniu Babele). */
+/** Wpisy panelu z naszego kompendium oraz z aktywnych kompendiów oficjalnych i ze świata. */
 async function loadEntries() {
+  const entries = [];
   const pack = game.packs.get(PACK_ID);
-  if (!pack) return [];
-  const index = await pack.getIndex({ fields: [`flags.${MODULE_ID}.tier`, `flags.${MODULE_ID}.category`, `flags.${MODULE_ID}.core`, `flags.${MODULE_ID}.quick`, "folder", "img"] });
-  return index.map((entry) => ({
-    id: entry._id,
-    name: entry.name,
-    img: entry.img,
-    tier: entry.flags?.[MODULE_ID]?.tier ?? 0,
-    core: entry.flags?.[MODULE_ID]?.core === true,
-    quick: entry.flags?.[MODULE_ID]?.quick ?? 0,
-    category: entry.flags?.[MODULE_ID]?.category ?? "",
-    group: pack.folders.get(entry.folder)?.name ?? "",
-    sort: pack.folders.get(entry.folder)?.sort ?? 0
-  }));
+  if (pack) {
+    const index = await pack.getIndex({ fields: [`flags.${MODULE_ID}.tier`, `flags.${MODULE_ID}.category`, `flags.${MODULE_ID}.core`, `flags.${MODULE_ID}.quick`, "folder", "img"] });
+    for (const entry of index) {
+      const uuid = `Compendium.${PACK_ID}.Item.${entry._id}`;
+      entries.push({
+        id: uuid,
+        uuid,
+        name: entry.name,
+        img: entry.img,
+        tier: entry.flags?.[MODULE_ID]?.tier ?? 0,
+        core: entry.flags?.[MODULE_ID]?.core === true,
+        quick: entry.flags?.[MODULE_ID]?.quick ?? 0,
+        category: entry.flags?.[MODULE_ID]?.category ?? "",
+        group: pack.folders.get(entry.folder)?.name ?? "",
+        source: "",
+        subGroup: "",
+        external: false,
+        sort: pack.folders.get(entry.folder)?.sort ?? 0
+      });
+    }
+  }
+  if (!setting("showExternal", true)) return entries;
+  for (const other of game.packs) {
+    if (other.collection === PACK_ID || other.documentName !== "Item") continue;
+    const index = await other.getIndex({ fields: ["folder", "img"] });
+    const templates = index.filter((entry) => entry.type === "template");
+    if (!templates.length) continue;
+    const pkg = other.metadata?.packageName;
+    const source = cleanSourceTitle(game.modules.get(pkg)?.title ?? other.metadata?.label ?? other.collection);
+    for (const entry of templates) {
+      const uuid = `Compendium.${other.collection}.Item.${entry._id}`;
+      entries.push({
+        id: uuid,
+        uuid,
+        name: entry.name,
+        img: entry.img,
+        tier: 0,
+        core: false,
+        quick: 0,
+        category: EXTERNAL_CATEGORY,
+        group: source,
+        source,
+        subGroup: other.folders?.get(entry.folder)?.name ?? "",
+        external: true,
+        sort: 0
+      });
+    }
+  }
+  const worldLabel = t("Forge.WorldGroup");
+  for (const item of game.items.filter((other) => other.type === "template")) {
+    entries.push({
+      id: item.uuid,
+      uuid: item.uuid,
+      name: item.name,
+      img: item.img,
+      tier: 0,
+      core: false,
+      quick: 0,
+      category: EXTERNAL_CATEGORY,
+      group: worldLabel,
+      source: worldLabel,
+      subGroup: item.folder?.name ?? "",
+      external: true,
+      sort: 0
+    });
+  }
+  return entries;
 }
 
 export class TemplateForge extends ApplicationV2 {
@@ -103,10 +181,15 @@ export class TemplateForge extends ApplicationV2 {
     return { tokens: [], actors: [], shared: 0 };
   }
 
+  clearEntries() {
+    this.#entries = null;
+  }
+
   async _prepareContext() {
     this.#entries ??= await loadEntries();
-    if (this.selected && this.#preview?.id !== this.selected) this.#preview = await game.packs.get(PACK_ID)?.getDocument(this.selected) ?? null;
-    if (!this.selected) this.#preview = null;
+    const selectedUuid = this.selected ? normalizeEntryId(this.selected, PACK_ID) : null;
+    if (selectedUuid && this.#preview?.uuid !== selectedUuid) this.#preview = await fromUuid(selectedUuid) ?? null;
+    if (!selectedUuid) this.#preview = null;
     return {};
   }
 
@@ -153,20 +236,28 @@ export class TemplateForge extends ApplicationV2 {
       : `<span>${escape(actor.name)}</span>`;
     const abbrev = game.wfrp4e.config.characteristicsAbbrev ?? {};
     const values = Object.fromEntries(Object.entries(actor.system.characteristics ?? {}).map(([key, data]) => [key, data.value]));
-    const appliedTemplates = managedTemplates(actor);
-    const applied = appliedTemplates.map((item) => item.system.characteristics);
-    const previewLayer = preview ? templateLayer(preview) : "preview";
+    const templates = allTemplates(actor);
+    const appliedManaged = templates.filter(isManagedTemplate);
+    const appliedExternal = templates.filter((item) => !isManagedTemplate(item));
+    const applied = appliedManaged.map((item) => item.system.characteristics);
+    const externalApplied = appliedExternal.map((item) => item.system.characteristics);
+    const previewExternal = !!(preview && !isManagedTemplate(preview));
+    const previewLayer = preview && !previewExternal ? templateLayer(preview) : "preview";
     const ownedTraits = new Set(actor.itemTypes.trait.map((trait) => trait.name));
     const previewTraits = (preview?.system.traits?.list ?? []).map((entry) => entry.name)
       .filter((name) => !ownedTraits.has(name) && !ownedTraits.has(displayName(name)));
     const traitDelta = preview ? traitCharacteristics(previewTraits) : null;
     const stats = projectCharacteristics(values, applied, preview?.system.characteristics ?? null, mode,
-      { layers: appliedTemplates.map(templateLayer), previewLayer, traitDelta }).map(({ key, value, fromTemplates, projected }) => {
+      { layers: appliedManaged.map(templateLayer), previewLayer, traitDelta, externalApplied, previewExternal }).map(({ key, value, fromTemplates, projected }) => {
       const part = fromTemplates ? `<small>${fromTemplates > 0 ? "+" : ""}${fromTemplates}</small>` : "";
       const next = projected === null ? "" : `<em class="${projected > value ? "up" : "down"}">→ ${projected}</em>`;
       return `<span class="forge-stat"><b>${escape(game.i18n.localize(abbrev[key] ?? key))}</b> ${value}${part}${next}</span>`;
     }).join("");
     const wounds = actor.system.status?.wounds;
+    const woundsCap = preview?.flags?.[MODULE_ID]?.woundsMax ?? null;
+    const woundsProjected = wounds && woundsCap && wounds.max !== woundsCap
+      ? ` <em class="${woundsCap > wounds.max ? "up" : "down"}">→ ${woundsCap}/${woundsCap}</em>`
+      : "";
     const added = [
       ...(preview?.system.skills.list ?? []).filter((entry) => !entry.group).map(({ name, advances }) => ({ name: displayName(name), advances })),
       ...templateBoosts(preview, actor)
@@ -186,7 +277,7 @@ export class TemplateForge extends ApplicationV2 {
     return `<section class="forge-current">
       <header><h4>${t("Forge.Current.Title")}</h4>${picker}</header>
       <div class="forge-stat-grid">${stats}</div>
-      <p class="forge-current-line">${wounds ? `<b>${t("Forge.Current.Wounds")}</b> ${wounds.value}/${wounds.max} · ` : ""}<small>${modeNote}</small></p>
+      <p class="forge-current-line">${wounds ? `<b>${t("Forge.Current.Wounds")}</b> ${wounds.value}/${wounds.max}${woundsProjected} · ` : ""}<small>${modeNote}</small></p>
       ${skills ? `<h5>${t("Forge.Current.Skills")}</h5><ul class="forge-skill-list">${skills}</ul>` : ""}
       ${talents ? `<h5>${t("Forge.Current.Talents")}</h5><p class="forge-current-line">${talents}</p>` : ""}
       ${traits ? `<h5>${t("Forge.Current.Traits")}</h5><p class="forge-current-line">${traits}</p>` : ""}
@@ -204,15 +295,17 @@ export class TemplateForge extends ApplicationV2 {
 
   #stackHTML(actor, others = 0) {
     if (!actor) return "";
-    const templates = managedTemplates(actor);
+    const templates = allTemplates(actor);
     const label = `<h4>${t("Forge.Stack", { name: escape(actor.name) })}${others ? ` <small>${t("Forge.StackOthers", { count: others })}</small>` : ""}</h4>`;
     if (!templates.length) return `<section class="forge-stack">${label}<p class="forge-empty">${t("Forge.StackEmpty")}</p></section>`;
-    const { list } = summarizeStack(templates.map((item) => ({ name: item.name, tier: templateTier(item), id: item.id })));
+    const { list } = summarizeStack(templates.map((item) => ({ name: item.name, tier: templateTier(item), external: !isManagedTemplate(item), source: templateSource(item), id: item.id })));
     const chips = list.map((entry) => {
-      const item = templates.find((template) => stripTier(template.name) === entry.name);
-      const source = this.#entries?.find((candidate) => candidate.name === item?.name);
-      const name = source ? `<a data-action="select" data-entry-id="${source.id}" data-tooltip="${t("Forge.Preview.Show")}">${escape(entry.name)}</a>` : escape(entry.name);
-      return `<span class="forge-chip tier-${entry.tier}">${tierPill(entry.tier)}${name}
+      const item = templates.find((template) => isManagedTemplate(template) === !entry.external && stripTier(template.name) === entry.name);
+      const source = this.#entries?.find((candidate) => (item?._stats?.compendiumSource && candidate.uuid === item._stats.compendiumSource)
+        || (!item?._stats?.compendiumSource && candidate.external === entry.external && candidate.name === item?.name));
+      const name = source ? `<a data-action="select" data-entry-id="${escape(source.id)}" data-tooltip="${t("Forge.Preview.Show")}">${escape(entry.name)}</a>` : escape(entry.name);
+      const pill = entry.external ? extPill(entry.source) : tierPill(entry.tier);
+      return `<span class="forge-chip ${entry.external ? "forge-chip-ext" : `tier-${entry.tier}`}">${pill}${name}
         <a data-action="remove" data-item-id="${item?.id}" data-tooltip="${t("Forge.Remove")}"><i class="fa-solid fa-xmark"></i></a></span>`;
     }).join("");
     return `<section class="forge-stack">${label}<div class="forge-chips">${chips}</div></section>`;
@@ -230,9 +323,9 @@ export class TemplateForge extends ApplicationV2 {
   /** Ulubione i ostatnio użyte szablony: klik pokazuje podgląd, plus nakłada. */
   #shortcutsHTML() {
     const byId = new Map((this.#entries ?? []).map((entry) => [entry.id, entry]));
-    const chips = (ids) => ids.map((id) => byId.get(id)).filter(Boolean).map((entry) =>
-      `<span class="forge-chip tier-${entry.tier}">${tierPill(entry.tier)}<a data-action="select" data-entry-id="${entry.id}">${escape(stripTier(entry.name))}</a>
-        <a data-action="apply" data-entry-id="${entry.id}" data-tooltip="${t("Forge.ApplyQuick")}"><i class="fa-solid fa-plus"></i></a></span>`).join("");
+    const chips = (ids) => ids.map((id) => byId.get(normalizeEntryId(id, PACK_ID))).filter(Boolean).map((entry) =>
+      `<span class="forge-chip ${entry.external ? "forge-chip-ext" : `tier-${entry.tier}`}">${entry.external ? extPill(entry.source) : tierPill(entry.tier)}<a data-action="select" data-entry-id="${escape(entry.id)}">${escape(stripTier(entry.name))}</a>
+        <a data-action="apply" data-entry-id="${escape(entry.id)}" data-tooltip="${t("Forge.ApplyQuick")}"><i class="fa-solid fa-plus"></i></a></span>`).join("");
     const favorites = chips(setting("favorites", []));
     const recent = chips(setting("recent", []));
     if (!favorites && !recent) return "";
@@ -243,10 +336,13 @@ export class TemplateForge extends ApplicationV2 {
   }
 
   #filtersHTML() {
+    const hasExternal = (this.#entries ?? []).some((entry) => entry.external);
+    if (this.category === EXTERNAL_CATEGORY && !hasExternal) this.category = "all";
     const view = setting("forgeView", "core");
     const views = ["core", "all"].map((id) =>
       `<button type="button" data-action="view" data-view="${id}" class="${view === id ? "active" : ""}">${t(`Forge.View.${id}`)}</button>`).join("");
-    const tabs = ["all", ...CATEGORIES].map((id) =>
+    const categories = ["all", ...CATEGORIES, ...(hasExternal ? [EXTERNAL_CATEGORY] : [])];
+    const tabs = categories.map((id) =>
       `<button type="button" data-action="category" data-category="${id}" class="${this.category === id ? "active" : ""}">${t(`Forge.Category.${id}`)}</button>`).join("");
     const tiers = [1, 2, 3, 4, 5].map((tier) =>
       `<button type="button" data-action="tier" data-tier="${tier}" class="tier-${tier} ${this.tiers.has(tier) ? "active" : ""}">${romanTier(tier)}</button>`).join("");
@@ -260,32 +356,45 @@ export class TemplateForge extends ApplicationV2 {
 
   #listHTML() {
     const entries = filterTemplates(this.#entries ?? [], { search: this.search, category: this.category, tiers: this.tiers, coreOnly: setting("forgeView", "core") === "core" });
-    const favorites = new Set(setting("favorites", []));
+    const favorites = new Set(setting("favorites", []).map((id) => normalizeEntryId(id, PACK_ID)));
     if (!entries.length) return `<ol class="forge-list"><li class="forge-empty">${t("Forge.NoResults")}</li></ol>`;
+    const categoryOrder = (category) => (category === EXTERNAL_CATEGORY ? CATEGORIES.length : CATEGORIES.indexOf(category));
+    const sorted = [...entries].sort((a, b) => categoryOrder(a.category) - categoryOrder(b.category)
+      || (a.external ? a.group.localeCompare(b.group) || a.name.localeCompare(b.name) : a.sort - b.sort));
     const groups = new Map();
-    for (const entry of [...entries].sort((a, b) => CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) || a.sort - b.sort)) {
+    for (const entry of sorted) {
       if (!groups.has(entry.group)) groups.set(entry.group, []);
       groups.get(entry.group).push(entry);
     }
-    const rows = [...groups].map(([group, list]) => `<li class="forge-group">${escape(group)}</li>${list.map((entry) =>
-      `<li class="forge-row ${this.selected === entry.id ? "selected" : ""}" data-action="select" data-entry-id="${entry.id}">
-        <img src="${escape(entry.img)}" alt=""><span class="forge-name">${escape(stripTier(entry.name))}</span>${tierPill(entry.tier)}
-        <button type="button" class="forge-star ${favorites.has(entry.id) ? "active" : ""}" data-action="favorite" data-entry-id="${entry.id}"
+    const rows = [...groups].map(([group, list]) => `<li class="forge-group">${escape(group)}</li>${list.map((entry) => {
+      const badgeText = this.category === EXTERNAL_CATEGORY ? entry.subGroup : entry.source;
+      const pill = entry.external
+        ? (badgeText ? `<span class="forge-source" data-tooltip="${escape(entry.source)}"><i class="fa-solid fa-book"></i> ${escape(badgeText)}</span>` : "")
+        : tierPill(entry.tier);
+      return `<li class="forge-row ${normalizeEntryId(this.selected, PACK_ID) === entry.id ? "selected" : ""}" data-action="select" data-entry-id="${escape(entry.id)}">
+        <img src="${escape(entry.img)}" alt=""><span class="forge-name">${escape(stripTier(entry.name))}</span>${pill}
+        <button type="button" class="forge-star ${favorites.has(entry.id) ? "active" : ""}" data-action="favorite" data-entry-id="${escape(entry.id)}"
           data-tooltip="${t(favorites.has(entry.id) ? "Forge.Unfavorite" : "Forge.Favorite")}"><i class="fa-${favorites.has(entry.id) ? "solid" : "regular"} fa-star"></i></button>
-        <button type="button" class="forge-quick" data-action="apply" data-entry-id="${entry.id}" data-tooltip="${t("Forge.ApplyQuick")}"><i class="fa-solid fa-plus"></i></button></li>`).join("")}`).join("");
+        <button type="button" class="forge-quick" data-action="apply" data-entry-id="${escape(entry.id)}" data-tooltip="${t("Forge.ApplyQuick")}"><i class="fa-solid fa-plus"></i></button></li>`;
+    }).join("")}`).join("");
     return `<ol class="forge-list">${rows}</ol>`;
   }
 
   #previewHTML(targetCount) {
     const template = this.#preview;
     if (!template) return `<aside class="forge-preview forge-preview-empty"><p>${t("Forge.Preview.Empty")}</p></aside>`;
+    const isExternal = !isManagedTemplate(template);
+    const entry = (this.#entries ?? []).find((candidate) => candidate.uuid === template.uuid);
+    const sourceName = entry?.source || templateSource(template);
+    const sourceText = [sourceName, entry?.subGroup].filter(Boolean).join(" · ");
     const data = describeTemplate(template.system, template.flags?.[MODULE_ID] ?? {}, {
       translate: displayName,
       specification: displaySpecification,
       abbrev: Object.fromEntries(Object.entries(game.wfrp4e.config.characteristicsAbbrev ?? {}).map(([key, label]) => [key, game.i18n.localize(label)])),
       spellName: (uuid) => fromUuidSync(uuid)?.name ?? uuid,
-      affixMode: game.settings.get(MODULE_ID, "nameAffixes"),
-      deityLabel: t("Forge.Preview.ChosenDeity")
+      affixMode: isExternal ? "all" : game.settings.get(MODULE_ID, "nameAffixes"),
+      deityLabel: t("Forge.Preview.ChosenDeity"),
+      effects: (template.effects ?? []).map((effect) => effect.name).filter(Boolean)
     });
     const tier = templateTier(template);
     const list = (items) => items.map((item) => (typeof item === "string"
@@ -302,16 +411,19 @@ export class TemplateForge extends ApplicationV2 {
     })];
     const title = [data.pre && t("Forge.Preview.Pre", { title: escape(data.pre) }), data.post && t("Forge.Preview.Post", { title: escape(data.post) })].filter(Boolean);
     return `<aside class="forge-preview">
-      <header><img src="${escape(template.img)}" alt=""><h3>${escape(stripTier(template.name))}</h3>${tierPill(tier)}</header>
+      <header><img src="${escape(template.img)}" alt=""><h3>${escape(stripTier(template.name))}</h3>${isExternal ? extPill(sourceName) : tierPill(tier)}</header>
+      ${isExternal ? `<div class="forge-source-banner"><i class="fa-solid fa-book"></i> <span><b>${t("Forge.Preview.Source")}:</b> ${escape(sourceText)}</span></div>` : ""}
       <div class="forge-preview-body">
         <div class="forge-description">${template.system.description?.value ?? ""}</div>
         ${template.system.gmdescription?.value ? `<div class="forge-hint"><i class="fa-solid fa-lightbulb"></i> ${template.system.gmdescription.value}</div>` : ""}
+        ${isExternal ? `<p class="forge-hint"><i class="fa-solid fa-book-open"></i> ${t("Forge.Preview.ExternalNote")}</p>` : ""}
         ${data.requiresMagic ? `<p class="forge-hint"><i class="fa-solid fa-wand-sparkles"></i> ${t("Forge.Preview.RequiresMagic")}</p>` : ""}
         ${data.requiresFaith ? `<p class="forge-hint"><i class="fa-solid fa-hands-praying"></i> ${t("Forge.Preview.RequiresFaith")}</p>` : ""}
+        ${data.woundsMax ? `<p class="forge-hint"><i class="fa-solid fa-heart-crack"></i> ${t("Forge.Preview.WoundsMax", { count: data.woundsMax })}</p>` : ""}
         ${characteristics}${section("Skills", data.skills)}${section("Boost", data.boosts)}${section("Talents", data.talents)}${section("Traits", data.traits)}
-        ${section("Magic", magic)}${section("Spells", data.spells)}${section("Trappings", data.trappings)}${section("Name", title)}
+        ${section("Magic", magic)}${section("Spells", data.spells)}${section("Trappings", data.trappings)}${section("Effects", data.effects)}${section("Name", title)}
       </div>
-      <footer><button type="button" data-action="apply" data-entry-id="${template.id}" ${targetCount ? "" : "disabled"}>
+      <footer><button type="button" data-action="apply" data-entry-id="${escape(template.uuid)}" ${targetCount ? "" : "disabled"}>
         <i class="fa-solid fa-hammer"></i> ${t("Forge.Preview.Apply", { count: targetCount })}</button></footer>
     </aside>`;
   }
@@ -324,14 +436,17 @@ export class TemplateForge extends ApplicationV2 {
   static async #onApply(_event, target) {
     const { actors } = this.#resolveTargets();
     if (!actors.length) return ui.notifications.warn(t("Forge.NoTargets"));
-    const template = await game.packs.get(PACK_ID).getDocument(target.dataset.entryId);
+    const uuid = normalizeEntryId(target.dataset.entryId, PACK_ID);
+    const template = await fromUuid(uuid);
+    if (!template) return;
     // Po kolei, żeby okna wyboru systemu (broń, talent) nie otwierały się wszystkie naraz
     let applied = 0;
     for (const actor of actors) {
       const created = await actor.createEmbeddedDocuments("Item", [template.toObject()]);
       if (created?.length) applied++;
     }
-    await game.settings.set(MODULE_ID, "recent", pushRecent(setting("recent", []), template.id));
+    const recent = setting("recent", []).map((id) => normalizeEntryId(id, PACK_ID));
+    await game.settings.set(MODULE_ID, "recent", pushRecent(recent, template.uuid));
     // Szablony z wyborem tradycji albo bóstwa powstają dopiero po oknie wyboru; brak tylko przy odmowie Mocy magicznej / wiary
     const refused = !applied && template.flags?.[MODULE_ID]?.requires;
     if (!refused) ui.notifications.info(t("Forge.Applied", { template: stripTier(template.name), count: applied || actors.length }));
@@ -367,7 +482,8 @@ export class TemplateForge extends ApplicationV2 {
     if (!created) return;
     if (result.applySelected && preview) {
       await created.createEmbeddedDocuments("Item", [preview.toObject()]);
-      await game.settings.set(MODULE_ID, "recent", pushRecent(setting("recent", []), preview.id));
+      const recent = setting("recent", []).map((id) => normalizeEntryId(id, PACK_ID));
+      await game.settings.set(MODULE_ID, "recent", pushRecent(recent, preview.uuid));
     }
     this.actor = created;
     this.anchor = null;
@@ -378,7 +494,9 @@ export class TemplateForge extends ApplicationV2 {
 
   static async #onFavorite(event, target) {
     event.stopPropagation();
-    await game.settings.set(MODULE_ID, "favorites", toggleFavorite(setting("favorites", []), target.dataset.entryId));
+    const id = normalizeEntryId(target.dataset.entryId, PACK_ID);
+    const current = setting("favorites", []).map((other) => normalizeEntryId(other, PACK_ID));
+    await game.settings.set(MODULE_ID, "favorites", toggleFavorite(current, id));
     this.render();
   }
 
@@ -390,10 +508,13 @@ export class TemplateForge extends ApplicationV2 {
   /** Zdejmuje szablon ze wszystkich celów, tak jak nakładanie działa na wszystkie zaznaczone tokeny. */
   static async #onRemove(_event, target) {
     const { actors } = this.#resolveTargets();
-    const name = actors[0]?.items.get(target.dataset.itemId)?.name;
-    if (!name) return;
+    const clicked = actors[0]?.items.get(target.dataset.itemId);
+    if (!clicked) return;
+    const clickedManaged = isManagedTemplate(clicked);
+    const clickedSource = clicked._stats?.compendiumSource ?? "";
     for (const actor of actors) {
-      const ids = managedTemplates(actor).filter((item) => item.name === name).map((item) => item.id);
+      const ids = allTemplates(actor).filter((item) => isManagedTemplate(item) === clickedManaged
+        && (clickedSource ? item._stats?.compendiumSource === clickedSource : item.name === clicked.name)).map((item) => item.id);
       if (ids.length) await actor.deleteEmbeddedDocuments("Item", ids);
     }
   }
@@ -413,6 +534,19 @@ export class TemplateForge extends ApplicationV2 {
 
 function tierPill(tier) {
   return tier ? `<span class="forge-tier tier-${tier}">${romanTier(tier)}</span>` : "";
+}
+
+function extPill(source = "") {
+  const tip = source ? ` data-tooltip="${escape(source)}"` : "";
+  return `<span class="forge-tier forge-tier-ext"${tip}><i class="fa-solid fa-book"></i></span>`;
+}
+
+/** Czyści cache szablonów w Kuźni (po zmianie ustawień albo szablonów w świecie). */
+export function invalidateForgeEntries() {
+  const forge = foundry.applications.instances.get(TemplateForge.DEFAULT_OPTIONS.id);
+  if (!forge) return;
+  forge.clearEntries();
+  if (forge.rendered) forge.render();
 }
 
 /** Odświeża otwarty panel, np. po zmianie zaznaczenia albo szablonów aktora. */

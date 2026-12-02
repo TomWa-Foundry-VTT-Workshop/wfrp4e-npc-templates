@@ -2,7 +2,7 @@
 
 [English](README.md) | **Polski**
 
-**Jednym kliknięciem robisz mocniejszego przeciwnika albo dajesz NPC fach.** Zaznaczasz goblina, klikasz Bossa i masz tego, który tu rządzi. Zaznaczasz bezimiennego strażnika, klikasz Strażnika i ma umiejętności, talenty i wyposażenie z tego fachu. 178 szablonów łączy się na dowolnym aktorze, a Kuźnia przeciwnika pokazuje, co każdy daje, zanim go nałożysz.
+**Jednym kliknięciem robisz mocniejszego przeciwnika albo dajesz NPC fach.** Zaznaczasz goblina, klikasz Bossa i masz tego, który tu rządzi. Zaznaczasz bezimiennego strażnika, klikasz Strażnika i ma umiejętności, talenty i wyposażenie z tego fachu. 179 szablonów łączy się na dowolnym aktorze, a Kuźnia przeciwnika pokazuje, co każdy daje, zanim go nałożysz.
 
 ![Kuźnia przeciwnika z podglądem szablonu](docs/screenshots/forge-preview.png)
 
@@ -18,26 +18,26 @@
 
 ## Co jest w środku
 
-Kompendium **Kuźnia przeciwnika: szablony** służy do szybkiego robienia przeciwników. Przeciągasz szablony na dowolnego aktora i łączysz je: Goblin + Szaman to szaman goblinów, a Goblin + Wódz + Elita to ten, który tu rządzi.
+Kompendium **Kuźnia przeciwnika: szablony** służy do szybkiego robienia przeciwników. Przeciągasz szablony na dowolnego aktora i łączysz je: Goblin + Szaman plemienny to szaman goblinów, a Goblin + Wódz wojenny + Elitarny to ten, który tu rządzi.
 
 | Folder | Pytanie | Ile nakładać |
 |---|---|---|
 | **Role** (30) | Kim jest w grupie? | jedną |
-| **Poziom zagrożenia** (18) | Jak jest groźny? | jeden, plus Zguba bohaterów, Moc magiczna albo Moc wiary |
+| **Poziom zagrożenia** (19) | Jak jest groźny? | jeden, plus Zguba bohaterów, Moc magiczna albo Moc wiary |
 | **Cechy** (64) | Co ma w sobie szczególnego? | dowolnie |
 | **Ludzie** (66) | Potrzebujesz gotowego człowieka od zera? | jeden stopień i dowolne tło |
 
-**Role** działają na każdej rasie i dopisują się do imienia, np. „Goblin (Szaman)”.
+**Role** działają na każdej rasie i dopisują się do imienia, np. „Goblin (Szaman plemienny)”.
 
-- **Dowódcy:** Herszt, Wódz, Chorąży, Dobosz, Podżegacz, Taktyk
-- **Magia i wiara:** Szaman, Czarownik, Akolita, Nekromanta, Mroczny kapłan, Prorok
+- **Dowódcy:** Herszt, Wódz wojenny, Chorąży, Dobosz, Podżegacz, Taktyk
+- **Magia i wiara:** Szaman plemienny, Czarownik, Akolita, Nekromanta, Mroczny kapłan, Prorok
 - **Pierwsza linia:** Osiłek, Tarczownik, Berserker, Czempion, Ochroniarz, Mistrz fechtunku, Zabijaka
-- **Dystans i zasadzka:** Strzelec, Harcownik, Zabójca, Zwiadowca, Tropiciel
-- **Wsparcie:** Znachor, Truciciel, Sabotażysta, Poganiacz bestii, Jeździec, Oprawca
+- **Dystans i zasadzka:** Strzelec, Zagończyk, Zabójca, Wywiadowca, Tropiciel
+- **Wsparcie:** Znachor, Truciciel, Sabotażysta, Poganiacz, Jeździec, Oprawca
 
 Rzucający czary dostają stały zestaw zapamiętanych zaklęć, bez okien wyboru. Czarownik pyta o tradycję.
 
-**Poziom zagrożenia:** Mięso armatnie, Stary wyga, Zaprawiony, Elita, Boss, Legenda, sześć bardzo mocnych szablonów Zguby bohaterów, trzy szablony Mocy magicznej oraz trzy szablony Mocy wiary.
+**Poziom zagrożenia:** Minion, Mięso armatnie, Stary wyga, Zaprawiony, Elitarny, Boss, Legenda, sześć bardzo mocnych szablonów Zguby bohaterów, trzy szablony Mocy magicznej oraz trzy szablony Mocy wiary.
 
 **Tiery siły:** każda nazwa szablonu kończy się tierem od **Tier I** (kosmetyka lub słabość) do **Tier V** (finał kampanii), np. „Boss (Tier IV)”. Tier mówi, o ile groźniejszy w walce staje się aktor po nałożeniu szablonu.
 
@@ -57,9 +57,11 @@ Każdy stopień zawiera już niższe w swojej ścieżce, więc nakładaj na akto
 
 **Obecne wartości.** Prawa strona Kuźni pokazuje cechy wybranego celu (z częścią pochodzącą z szablonów), Żywotność, rozwinięcia umiejętności, talenty i cechy stworzeń. Przy kilku celach wybierasz, który pokazać. Przy podglądzie szablonu cechy (wraz z premiami z cech stworzeń, takich jak Elita czy Tough) i umiejętności pokazują też wartość po jego nałożeniu.
 
-**Łączenie szablonów.** Ustawienie **Łączenie szablonów** decyduje, jak łączy się kilka szablonów na jednym aktorze. **Warstwy** (domyślnie): rola, poziom zagrożenia, stopień, każda grupa cech i każde tło się sumują, ale dwa szablony z tej samej warstwy biorą najwyższą wartość. Wódz z WW +10 i Boss z WW +20 dają WW +30, a Boss z WW +20 i Legenda z WW +20 dają WW +20. Kary zawsze się sumują. **Sumowanie**: wszystko się dodaje. **Najwyższa wartość**: liczy się tylko najsilniejsza premia i najsilniejsza kara. Tak samo działają rozwinięcia umiejętności, wykupienia talentów i cechy stworzeń. Umiejętność albo cecha stworzenia, której potrzebują dwa szablony, zostaje do zdjęcia ostatniego z nich.
+**Łączenie szablonów.** Ustawienie **Łączenie szablonów** decyduje, jak łączy się kilka szablonów na jednym aktorze. **Warstwy** (domyślnie): rola, poziom zagrożenia, stopień, każda grupa cech i każde tło się sumują, ale dwa szablony z tej samej warstwy biorą najwyższą wartość. Wódz wojenny z WW +10 i Boss z WW +20 dają WW +30, a Boss z WW +20 i Legenda z WW +20 dają WW +20. Kary zawsze się sumują. **Sumowanie**: wszystko się dodaje. **Najwyższa wartość**: liczy się tylko najsilniejsza premia i najsilniejsza kara. Tak samo działają rozwinięcia umiejętności, wykupienia talentów i cechy stworzeń. Umiejętność albo cecha stworzenia, której potrzebują dwa szablony, zostaje do zdjęcia ostatniego z nich.
 
-**Pasek „Wzmocnij”, ulubione i widok podstawowy.** Na górze Kuźni jest pasek **Wzmocnij**: Zaprawiony, Elita, Boss i Legenda oraz trzy szablony Mocy magicznej, nakładane jednym kliknięciem na wszystkie cele. Gwiazdka przy szablonie dodaje go do **Ulubionych**, a sześć ostatnio nałożonych widać w **Ostatnio użytych**. Lista otwiera się w widoku **Podstawowe**: około 60 najczęściej potrzebnych szablonów (poziomy zagrożenia, role potworów, kilka cech, dwa pierwsze stopnie każdego archetypu oraz główne fachy miejskie). **Wszystkie** pokazuje resztę, a wyszukiwanie zawsze przeszukuje wszystkie.
+**Pasek „Wzmocnij”, ulubione i widok podstawowy.** Na górze Kuźni jest pasek **Wzmocnij**: Zaprawiony, Elitarny, Boss i Legenda oraz trzy szablony Mocy magicznej, nakładane jednym kliknięciem na wszystkie cele. Gwiazdka przy szablonie dodaje go do **Ulubionych**, a sześć ostatnio nałożonych widać w **Ostatnio użytych**. Lista otwiera się w widoku **Podstawowe**: około 60 najczęściej potrzebnych szablonów (poziomy zagrożenia, role potworów, kilka cech, dwa pierwsze stopnie każdego archetypu oraz główne fachy miejskie). **Wszystkie** pokazuje resztę, a wyszukiwanie zawsze przeszukuje wszystkie.
+
+**Szablony z oficjalnych modułów i ze świata.** Jeśli masz aktywne oficjalne dodatki lub własne szablony `template` w świecie, Kuźnia automatycznie wyświetla je w osobnej zakładce **Oficjalne** z wyraźnym wskazaniem podręcznika źródłowego — moduł nie zawiera ani nie kopiuje żadnych treści z płatnych podręczników. Dla nieprzetłumaczonych dodatków moduł potrafi przy nakładaniu mapować angielskie nazwy umiejętności, talentów i tradycji na język Twoich kompendiów (np. po polsku). Obie funkcje można przełączyć w ustawieniach modułu.
 
 **Moc magiczna i Moc wiary.** Wprawny mag, Potężny mag i Arcymag wzmacniają magię, którą postać już ma: każde posiadane Splatanie (dowolny wiatr, Dhar, Waaagh!) i Język (Magiczny) dostają rozwinięcia, do tego SW, Int, Zmysł Magii, Precyzyjne Inkantowanie, a Arcymag także Maga Bitewnego i cechę Magiczny. Nie dodają nowego wiatru, tradycji ani czarów i nie nakładają się na aktora bez magii. Analogicznie Gorliwy kapłan, Żarliwy kapłan i Wybraniec bogów podnoszą posiadaną Modlitwę, SW i Ogd dla aktorów z wiarą (Modlitwa, modlitwy lub Błogosławieństwo/Inwokacja) bez narzucania nowego bóstwa. Obie grupy mają własne warstwy, więc łączą się z Bossem albo Legendą.
 

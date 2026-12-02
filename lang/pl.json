@@ -3,6 +3,7 @@
     "Title": "Kuźnia przeciwnika",
     "Specialisations": {
       "Alcohol": "Alkohol",
+      "Any": "Dowolna",
       "Beasts": "Bestie",
       "Criminals": "Przestępcy",
       "Cultists": "Kultyści",
@@ -107,12 +108,14 @@
       "NoResults": "Żaden szablon nie pasuje.",
       "Applied": "{template}: nałożono na {count}.",
       "BadgeTitle": "Szablony (widzi tylko MG)",
+      "WorldGroup": "Świat",
       "Category": {
         "all": "Wszystkie",
         "roles": "Role",
         "tiers": "Zagrożenie",
         "traits": "Cechy",
-        "people": "Ludzie"
+        "people": "Ludzie",
+        "official": "Oficjalne"
       },
       "ApplyQuick": "Nałóż od razu na cele",
       "Preview": {
@@ -125,6 +128,9 @@
         "Magic": "Magia",
         "Spells": "Stałe zaklęcia i modlitwy",
         "Trappings": "Wyposażenie",
+        "Effects": "Efekty",
+        "Source": "Źródło",
+        "ExternalNote": "Szablon z aktywnego modułu zewnętrznego lub ze świata — nakładany natywną mechaniką WFRP4e (zawsze sumuje się z warstwami naszego modułu).",
         "Name": "Imię",
         "OneOf": "jedno z: {options}",
         "Petty": "czary proste do wyboru: {count}",
@@ -138,7 +144,8 @@
         "ChosenDeity": "wybrane bóstwo",
         "Boost": "Tylko posiadane umiejętności",
         "RequiresMagic": "Wzmacnia tylko magię, którą aktor już ma (Splatanie, Język (Magiczny)): nie dodaje nowego wiatru, tradycji ani czarów. Nie nakłada się na aktora bez magii.",
-        "RequiresFaith": "Wzmacnia tylko wiarę, którą aktor już ma (Modlitwa): nie dodaje nowego bóstwa ani cudów. Nie nakłada się na aktora bez wiary."
+        "RequiresFaith": "Wzmacnia tylko wiarę, którą aktor już ma (Modlitwa): nie dodaje nowego bóstwa ani cudów. Nie nakłada się na aktora bez wiary.",
+        "WoundsMax": "Ustawia maksymalną Żywotność na {count}."
       },
       "Current": {
         "Title": "Obecne wartości",
@@ -178,6 +185,14 @@
         "Layers": "Warstwy (zalecane)",
         "Sum": "Sumowanie",
         "Max": "Najwyższa wartość"
+      },
+      "ShowExternal": {
+        "Name": "Pokaż szablony z innych modułów i ze świata",
+        "Hint": "Wyświetla w Kuźni zakładkę Oficjalne z szablonami wykrytymi w aktywnych kompendiach dodatkowych oraz w przedmiotach świata."
+      },
+      "LocalizeExternal": {
+        "Name": "Dopasuj język umiejętności i talentów w zewnętrznych szablonach",
+        "Hint": "Przy nakładaniu nieprzetłumaczonego szablonu zewnętrznego mapuje angielskie nazwy umiejętności, talentów i tradycji na język aktywnych kompendiów (np. po polsku)."
       }
     }
   }

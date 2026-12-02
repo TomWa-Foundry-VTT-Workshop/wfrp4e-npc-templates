@@ -5,7 +5,7 @@
  */
 export const CORE_TEMPLATES = [
   // O ile mocniejszy
-  "tier-strength/cannon-fodder", "tier-strength/seasoned", "tier-strength/elite", "tier-strength/boss", "tier-strength/legendary", "bane/nemesis",
+  "tier-strength/minion", "tier-strength/cannon-fodder", "tier-strength/seasoned", "tier-strength/elite", "tier-strength/boss", "tier-strength/legendary", "bane/nemesis",
   "magic-power/adept-mage", "magic-power/mighty-mage", "magic-power/archmage",
   "faith-power/devout-priest", "faith-power/zealous-priest", "faith-power/divine-champion",
   // Role potworów i przywódców

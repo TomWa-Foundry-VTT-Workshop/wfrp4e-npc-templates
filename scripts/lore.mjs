@@ -20,7 +20,7 @@ export const ARCANE_LORES = {
 };
 
 /** Angielska specjalizacja talentu dla pozostałych tradycji zarejestrowanych przez system i dodatki. */
-const LORE_SPECIALISATIONS = {
+export const LORE_SPECIALISATIONS = {
   hedgecraft: "Hedgecraft", witchcraft: "Witchcraft", daemonology: "Daemonology", necromancy: "Necromancy",
   undivided: "Undivided", nurgle: "Nurgle", slaanesh: "Slaanesh", tzeentch: "Tzeentch",
   dark: "Dark", greatMaw: "Great Maw", ruin: "Ruin", plague: "Plague", stealth: "Stealth"

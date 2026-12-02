@@ -11,10 +11,10 @@ import { TRAIT_GROUPS } from "../content/traits.mjs";
 import { CORE_TEMPLATES, QUICK_TEMPLATES } from "../content/core.mjs";
 import { accumulateRank, buildAll, buildSpellLinks, buildTraits, buildTrappings, stableId, tierSuffix } from "../tools/pack-builder.mjs";
 import { buildAvailability, buildNameMap, isAvailable, resolveName } from "../scripts/names.mjs";
-import { affixesFor, baseNpcData, describeTemplate, filterTemplates, projectCharacteristics, projectSkills, pushRecent, romanTier, stripTier, summarizeStack, toggleFavorite, traitCharacteristics, uniqueTargets } from "../scripts/forge-model.mjs";
+import { EXTERNAL_CATEGORY, affixesFor, baseNpcData, cleanSourceTitle, describeTemplate, filterTemplates, normalizeEntryId, projectCharacteristics, projectSkills, pushRecent, romanTier, stripTier, summarizeStack, toggleFavorite, traitCharacteristics, uniqueTargets } from "../scripts/forge-model.mjs";
 import { BLESS_SCRIPT, blessingsFor, deityInName, deityOptions, needsDeityChoice, withDeity, withoutBlessScript } from "../scripts/deity.mjs";
 import { ARCANE_LORES, arcaneOptions, loreOptions, loreProfile, loreSpecialisation, needsLoreChoice, withLore } from "../scripts/lore.mjs";
-import { boostedSkills, grantedItemData, keepAvailable, localizedSystem, pruneChoices, splitOwnedSkills, revertUpdate, splitOwnedTraits, stackUpdate, stripAffixes, templateUpdate, traitValue, woundsAfterTemplate } from "../scripts/apply.mjs";
+import { boostedSkills, grantedItemData, keepAvailable, localizeExternalSystem, localizedSystem, maxWoundsCap, pruneChoices, splitOwnedSkills, revertUpdate, splitOwnedTraits, stackUpdate, stripAffixes, templateUpdate, traitValue, woundsAfterTemplate } from "../scripts/apply.mjs";
 import { addRating, combineCharacteristics, combineValues, missingTalents, readStack, removeRating, stackedValue, talentRequirements, talentsToRestore } from "../scripts/stacking.mjs";
 
 const coreItems = JSON.parse(readFileSync(new URL("../content/core-items.json", import.meta.url), "utf8"));
@@ -55,7 +55,7 @@ describe("zestaw szablonów", () => {
   it("wyższy stopień sumuje poprzednie", () => {
     const ranks = ARCHETYPES.find((a) => a.id === "soldier").ranks;
     expect(accumulateRank(ranks, 2).c.ws).toBe(15);
-    const sergeant = byName("Sergeant");
+    const sergeant = byName("Company Sergeant");
     expect(sergeant.system.characteristics.ws).toBe(15);
     expect(sergeant.system.skills.list.find((s) => s.name === "Melee (Basic)").advances).toBe(20);
     expect(sergeant.system.alterName.pre).toBe("Sergeant");
@@ -76,12 +76,12 @@ describe("zestaw szablonów", () => {
   });
 
   it("powtórzony talent liczy się jako kolejne wykupienie", () => {
-    const captain = byName("Captain");
+    const captain = byName("Company Captain");
     expect(captain.system.talents.list.find((t) => t.name === "Strike Mighty Blow").advances).toBe(2);
   });
 
   it("wybór talentu ma wspólną grupę", () => {
-    const group = byName("Sergeant").system.talents.list.filter((t) => t.group === 1);
+    const group = byName("Company Sergeant").system.talents.list.filter((t) => t.group === 1);
     expect(group.map((t) => t.name)).toEqual(["Reaction Strike", "Strike to Stun", "Shieldsman"]);
   });
 
@@ -113,11 +113,11 @@ describe("zestaw szablonów", () => {
   });
 
   it("rola dopisuje się do imienia, a poziom i cecha nie", () => {
-    const shaman = byName("Shaman");
-    expect(shaman.system.alterName).toEqual({ pre: "", post: "(Shaman)" });
-    expect(built.translation.entries[shaman.name].post).toBe("(Szaman)");
+    const shaman = byName("Tribal Shaman");
+    expect(shaman.system.alterName).toEqual({ pre: "", post: "(Tribal Shaman)" });
+    expect(built.translation.entries[shaman.name].post).toBe("(Szaman plemienny)");
     expect(built.translation.mapping.post).toBe("system.alterName.post");
-    expect(byName("Elite").system.alterName.post).toBe("");
+    expect(byName("Elite Foe").system.alterName.post).toBe("");
     expect(byName("Mighty").system.alterName.post).toBe("");
   });
 
@@ -132,7 +132,7 @@ describe("zestaw szablonów", () => {
   });
 
   it("stałe zaklęcia są odwołaniami do kompendium i nie otwierają wyboru", () => {
-    const shaman = byName("Shaman");
+    const shaman = byName("Tribal Shaman");
     const links = shaman.flags["wfrp4e-npc-templates"].spells;
     expect(links).toHaveLength(6);
     expect(links[0]).toMatch(/^Compendium\.wfrp4e-core\.items\.Item\./);
@@ -169,13 +169,16 @@ describe("zestaw szablonów", () => {
     expect(byName("Sorcerer").system.lores.list.map((l) => l.name)).toEqual(["petty", "*"]);
   });
 
-  it("role i poziomy nie dublują się z cechami", () => {
+  it("role i poziomy nie dublują się z cechami ani oficjalnymi szablonami", () => {
     const roles = new Set(ROLE_GROUPS.flatMap((g) => g.items.map((i) => i.id)));
     for (const group of [...TIER_GROUPS, ...TRAIT_GROUPS]) {
       for (const item of group.items) expect(roles.has(item.id), item.id).toBe(false);
     }
-    expect(built.items.filter((i) => baseName(i.name) === "Elite")).toHaveLength(1);
+    expect(built.items.filter((i) => baseName(i.name) === "Elite Foe")).toHaveLength(1);
     expect(byName("Elite Specimen")).toBeUndefined();
+    for (const officialName of ["Veteran", "Sergeant", "Captain", "Warlord", "Shaman", "Skirmisher", "Scout", "Beastmaster", "Elite"]) {
+      expect(byName(officialName), officialName).toBeUndefined();
+    }
     expect(byName("Champion").system.traits.list.map((t) => t.name)).toContain("Champion");
   });
 
@@ -298,7 +301,7 @@ describe("nazwy w aktywnym tłumaczeniu", () => {
 
   it("pyta o tradycję raz tylko tam, gdzie wybór się powtarza", () => {
     for (const name of ["Journeyman Wizard", "Wizard", "Master Wizard", "Sorcerer"]) expect(needsLoreChoice(byName(name).system), name).toBe(true);
-    for (const name of ["Wizard's Apprentice", "Shaman", "Hedge Witch", "Priest", "Recruit"]) expect(needsLoreChoice(byName(name).system), name).toBe(false);
+    for (const name of ["Wizard's Apprentice", "Tribal Shaman", "Hedge Witch", "Priest", "Recruit"]) expect(needsLoreChoice(byName(name).system), name).toBe(false);
   });
 
   it("jedna tradycja ustala Splatanie, Magię Tajemną, Nasycenie i czary", () => {
@@ -426,7 +429,7 @@ describe("nazwy w aktywnym tłumaczeniu", () => {
       expect(["roles", "tiers", "traits", "people"], item.name).toContain(flags.category);
     }
     expect(byName("Boss").flags["wfrp4e-npc-templates"].category).toBe("tiers");
-    expect(byName("Shaman").flags["wfrp4e-npc-templates"].category).toBe("roles");
+    expect(byName("Tribal Shaman").flags["wfrp4e-npc-templates"].category).toBe("roles");
     expect(byName("Recruit").flags["wfrp4e-npc-templates"].category).toBe("people");
     expect(byName("Blacksmith").flags["wfrp4e-npc-templates"].category).toBe("people");
     expect(byName("Reiklander")).toBeUndefined();
@@ -460,14 +463,14 @@ describe("nazwy w aktywnym tłumaczeniu", () => {
   });
 
   it("opisuje szablon do podglądu w Kuźni", () => {
-    const sergeant = describeTemplate(byName("Sergeant").system, byName("Sergeant").flags["wfrp4e-npc-templates"], { abbrev: { ws: "WW" }, affixMode: "titles" });
+    const sergeant = describeTemplate(byName("Company Sergeant").system, byName("Company Sergeant").flags["wfrp4e-npc-templates"], { abbrev: { ws: "WW" }, affixMode: "titles" });
     expect(sergeant.characteristics[0]).toEqual({ label: "WW", value: "+15" });
     expect(sergeant.skills).toContain("Melee (Basic) +20");
     expect(sergeant.talents).toContainEqual({ oneOf: ["Reaction Strike", "Strike to Stun", "Shieldsman"] });
     expect(sergeant.talents).toContain("Strike Mighty Blow");
     expect(sergeant.trappings).toContain("Mail Coat");
     expect(sergeant.pre).toBe("Sergeant");
-    const veteran = describeTemplate(byName("Veteran").system);
+    const veteran = describeTemplate(byName("Veteran Soldier").system);
     expect(veteran.trappings).toContainEqual({ oneOf: ["Shield", "Halberd"] });
     const legend = describeTemplate(byName("Legendary").system, {}, { translate: (n) => `[${n}]`, specification: (v) => `<${v}>` });
     expect(legend.traits).toContain("[Ward] <8>");
@@ -481,11 +484,11 @@ describe("nazwy w aktywnym tłumaczeniu", () => {
     const warriorPriest = describeTemplate(byName("Warrior Priest").system, {}, { deityLabel: "bóstwo" });
     expect(warriorPriest.chooseDeity).toBe(true);
     expect(warriorPriest.talents).toEqual(expect.arrayContaining(["Bless (bóstwo)", "Invoke (bóstwo)"]));
-    const shaman = byName("Shaman").system;
+    const shaman = byName("Tribal Shaman").system;
     expect(describeTemplate(shaman, {}, { affixMode: "titles" }).post).toBe("");
-    expect(describeTemplate(shaman, {}, { affixMode: "all" }).post).toBe("(Shaman)");
+    expect(describeTemplate(shaman, {}, { affixMode: "all" }).post).toBe("(Tribal Shaman)");
     expect(describeTemplate(byName("Wounded").system).characteristics.every((c) => c.value.startsWith("-"))).toBe(true);
-    expect(describeTemplate(byName("Shaman").system, byName("Shaman").flags["wfrp4e-npc-templates"], { spellName: () => "x" }).spells).toHaveLength(6);
+    expect(describeTemplate(byName("Tribal Shaman").system, byName("Tribal Shaman").flags["wfrp4e-npc-templates"], { spellName: () => "x" }).spells).toHaveLength(6);
     expect(describeTemplate(byName("Hunter").system).trappings).toContain("Arrow ×20");
   });
 
@@ -629,8 +632,8 @@ describe("nazwy w aktywnym tłumaczeniu", () => {
     const layer = (name) => byName(name).flags["wfrp4e-npc-templates"].layer;
     expect(layer("Boss")).toBe("tiers");
     expect(layer("Nemesis")).toBe("tiers");
-    expect(layer("Warlord")).toBe("roles");
-    expect(layer("Captain")).toBe("people");
+    expect(layer("Warchief")).toBe("roles");
+    expect(layer("Company Captain")).toBe("people");
     expect(layer("Wealthy Patron")).toBe("people/status");
     expect(layer("Innkeeper")).toBe("people/trades");
     expect(layer("Devout Priest")).toBe("faith");
@@ -707,7 +710,7 @@ describe("Moc magiczna, widok podstawowy i skróty Kuźni", () => {
   it("widok podstawowy i pasek Wzmocnij wskazują istniejące szablony", () => {
     expect(built.items.filter((item) => item.flags["wfrp4e-npc-templates"].core)).toHaveLength(CORE_TEMPLATES.length);
     const quick = built.items.filter((item) => item.flags["wfrp4e-npc-templates"].quick).sort((a, b) => a.flags["wfrp4e-npc-templates"].quick - b.flags["wfrp4e-npc-templates"].quick);
-    expect(quick.map((item) => baseName(item.name))).toEqual(["Seasoned", "Elite", "Boss", "Legendary", "Adept Mage", "Mighty Mage", "Archmage"]);
+    expect(quick.map((item) => baseName(item.name))).toEqual(["Seasoned", "Elite Foe", "Boss", "Legendary", "Adept Mage", "Mighty Mage", "Archmage"]);
     expect(() => buildAll({ archetypes: ARCHETYPES, humanGroups: HUMAN_GROUPS, roleGroups: ROLE_GROUPS, tierGroups: TIER_GROUPS, traitGroups: TRAIT_GROUPS, powerTiers: POWER_TIERS, hints: HINTS, core: ["body/nope"], coreItems, coreTraits, addonTalents: ADDON_TALENTS })).toThrow(/body\/nope/);
   });
 
@@ -789,5 +792,118 @@ describe("Moc magiczna, widok podstawowy i skróty Kuźni", () => {
 
     const cloned = baseNpcData({ species: "Human", name: "Hans", sourceData: { _id: "abc", folder: "f1", sort: 100, name: "Human", type: "npc", system: { x: 1 } } });
     expect(cloned).toEqual({ name: "Hans", type: "npc", system: { x: 1 } });
+  });
+});
+
+describe("Oficjalne i zewnętrzne szablony", () => {
+  it("resolveName tłumaczy bazowe nazwy bez specjalizacji oraz specjalizację Any", () => {
+    const map = buildNameMap([
+      { name: "Broń Biała (Podstawowa)", originalName: "Melee (Basic)" },
+      { name: "Zmysł Magii (Dowolna)", originalName: "Aethyric Attunement (Any)" },
+      { name: "Opanowanie", originalName: "Cool" }
+    ]);
+    expect(resolveName("Melee", map)).toBe("Broń Biała");
+    expect(resolveName("Cool", map)).toBe("Opanowanie");
+    expect(resolveName("Aethyric Attunement (Any)", map, (s) => (s === "Any" ? "Dowolna" : s))).toBe("Zmysł Magii (Dowolna)");
+  });
+
+  it("localizeExternalSystem tłumaczy umiejętności, talenty i tradycje nieprzetłumaczonego szablonu", () => {
+    const map = buildNameMap([
+      { name: "Broń Biała (Podstawowa)", originalName: "Melee (Basic)" },
+      { name: "Opanowanie", originalName: "Cool" },
+      { name: "Zmysł Magii (Dowolna)", originalName: "Aethyric Attunement (Any)" }
+    ]);
+    const translate = (n) => resolveName(n, map, (s) => (s === "Any" ? "Dowolna" : s));
+    const system = {
+      skills: { list: [{ name: "Melee", advances: 20, group: 0, specialisations: 2 }, { name: "Cool", advances: 15, group: null }] },
+      talents: { list: [{ name: "Aethyric Attunement (Any)", advances: null, group: null }] },
+      lores: { list: [{ name: "Petty", number: 5 }, { name: "Dark Magic", number: 3 }, { name: "*", number: 2 }] }
+    };
+    const loreLabel = (n) => ({ Petty: "Magia Prosta", "Dark Magic": "Mroczna Magia" }[n] ?? n);
+    const out = localizeExternalSystem(system, translate, loreLabel);
+    expect(out["system.skills.list"]).toEqual([
+      { name: "Broń Biała", advances: 20, group: 0, specialisations: 2 },
+      { name: "Opanowanie", advances: 15, group: null }
+    ]);
+    expect(out["system.talents.list"]).toEqual([{ name: "Zmysł Magii (Dowolna)", advances: null, group: null }]);
+    expect(out["system.lores.list"]).toEqual([
+      { name: "Magia Prosta", number: 5 },
+      { name: "Mroczna Magia", number: 3 },
+      { name: "*", number: 2 }
+    ]);
+  });
+
+  it("czyści tytuły podręczników, normalizuje ID i filtruje zakładkę Oficjalne", () => {
+    expect(cleanSourceTitle("WFRP4e - Up in Arms")).toBe("Up in Arms");
+    expect(cleanSourceTitle("WFRP4e: Places & Perils")).toBe("Places & Perils");
+    expect(normalizeEntryId("abc123", "wfrp4e-npc-templates.npc-templates")).toBe("Compendium.wfrp4e-npc-templates.npc-templates.Item.abc123");
+    expect(normalizeEntryId("Compendium.wfrp4e-owb1.items.Item.xyz", "wfrp4e-npc-templates.npc-templates")).toBe("Compendium.wfrp4e-owb1.items.Item.xyz");
+
+    const entries = [
+      { name: "Boss (Tier IV)", core: true, tier: 4, category: "tiers", group: "Siła", source: "", external: false },
+      { name: "Veteran", core: false, tier: 0, category: EXTERNAL_CATEGORY, group: "Places & Perils", source: "Places & Perils", subGroup: "The Hahnbrandt Militia", external: true }
+    ];
+    expect(filterTemplates(entries, { coreOnly: true, category: EXTERNAL_CATEGORY }).map((e) => e.name)).toEqual(["Veteran"]);
+    expect(filterTemplates(entries, { coreOnly: true, search: "places" }).map((e) => e.name)).toEqual(["Veteran"]);
+    expect(filterTemplates(entries, { coreOnly: true, search: "hahnbrandt" }).map((e) => e.name)).toEqual(["Veteran"]);
+  });
+
+  it("opisuje oficjalne szablony ze złożonym wyposażeniem, specjalizacjami i efektami", () => {
+    const official = {
+      alterName: { pre: "", post: "Warlord" },
+      characteristics: { ws: 35, dex: null },
+      skills: { list: [{ name: "Melee", advances: 20, group: 0, specialisations: 2 }] },
+      talents: { list: [{ name: "War Leader", advances: null, group: null }] },
+      lores: { list: [{ name: "Petty", number: 5 }] },
+      traits: { list: [] },
+      trappings: {
+        options: [
+          { id: "a", type: "item", name: "Mail Coat" },
+          { id: "b", type: "item", name: "Mail Coif" },
+          { id: "c", type: "item", name: "Leather Jack" },
+          { id: "f", type: "filter", name: "Polearm" }
+        ],
+        structure: {
+          type: "and",
+          options: [
+            {
+              type: "or",
+              options: [
+                { type: "and", options: [{ type: "option", id: "a" }, { type: "option", id: "b" }] },
+                { type: "option", id: "c" }
+              ]
+            },
+            { type: "option", id: "f" }
+          ]
+        }
+      }
+    };
+    const desc = describeTemplate(official, {}, { effects: ["Warlord"] });
+    expect(desc.skills).toEqual(["Melee (×2) +20"]);
+    expect(desc.talents).toEqual(["War Leader"]);
+    expect(desc.lores).toEqual([{ lore: "petty", number: 5 }]);
+    expect(desc.trappings).toEqual([{ oneOf: ["Mail Coat + Mail Coif", "Leather Jack"] }, "Polearm"]);
+    expect(desc.effects).toEqual(["Warlord"]);
+  });
+
+  it("projekcja cech sumuje zewnętrzne szablony z warstwami naszego modułu", () => {
+    const out = projectCharacteristics({ ws: 60 }, [{ ws: 10 }], { ws: 20 }, "layers", {
+      layers: ["tiers"],
+      externalApplied: [{ ws: 15 }],
+      previewExternal: true
+    });
+    expect(out.find((c) => c.key === "ws")).toEqual({ key: "ws", value: 60, fromTemplates: 25, projected: 80 });
+  });
+
+  it("szablon Minion ustawia limit Żywotności na 1 i jest w widoku podstawowym", () => {
+    const minion = byName("Minion");
+    expect(minion.name).toBe("Minion (Tier I)");
+    expect(minion.flags["wfrp4e-npc-templates"].core).toBe(true);
+    expect(minion.flags["wfrp4e-npc-templates"].woundsMax).toBe(1);
+    expect(describeTemplate(minion.system, minion.flags["wfrp4e-npc-templates"]).woundsMax).toBe(1);
+
+    expect(maxWoundsCap([])).toBeNull();
+    expect(maxWoundsCap([{ flags: {} }])).toBeNull();
+    expect(maxWoundsCap([minion, { flags: { "wfrp4e-npc-templates": { managed: true, woundsMax: 5 } } }])).toBe(1);
   });
 });

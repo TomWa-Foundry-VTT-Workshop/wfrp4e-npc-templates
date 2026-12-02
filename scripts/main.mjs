@@ -5,7 +5,7 @@
 import { I18N, MODULE_ID, PACK_ID, log } from "./constants.mjs";
 import { checkTemplates, installApplyHooks, installCharacteristicStacking, loadNames } from "./apply.mjs";
 import { installTooltipCleanup, onHoverToken, updateActorBadges, updateBadge } from "./badge.mjs";
-import { addDirectoryButton, addHudButton, clearForgeActor, refreshForge } from "./forge.mjs";
+import { addDirectoryButton, addHudButton, clearForgeActor, invalidateForgeEntries, refreshForge } from "./forge.mjs";
 
 /** Języki z gotowym tłumaczeniem kompendium (katalogi compendium/<kod>). */
 const COMPENDIUM_LANGUAGES = ["pl"];
@@ -42,6 +42,23 @@ Hooks.once("init", () => {
     },
     onChange: onStackingChange
   });
+  game.settings.register(MODULE_ID, "showExternal", {
+    name: `${I18N}.Settings.ShowExternal.Name`,
+    hint: `${I18N}.Settings.ShowExternal.Hint`,
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: invalidateForgeEntries
+  });
+  game.settings.register(MODULE_ID, "localizeExternal", {
+    name: `${I18N}.Settings.LocalizeExternal.Name`,
+    hint: `${I18N}.Settings.LocalizeExternal.Hint`,
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
+  });
   // Kuźnia: widok listy, ulubione i ostatnio użyte – osobno dla każdego MG
   game.settings.register(MODULE_ID, "forgeView", { scope: "client", config: false, type: String, default: "core" });
   game.settings.register(MODULE_ID, "favorites", { scope: "client", config: false, type: Array, default: [] });
@@ -77,14 +94,21 @@ Hooks.on("controlToken", (_token, controlled) => {
   refreshForge();
 });
 
-/** Szablon dodany albo usunięty: odznaki tokenów aktora i otwarty panel. */
+/** Szablon dodany albo usunięty: odznaki tokenów aktora i otwarty panel, a dla szablonu w świecie – odświeżenie listy. */
 function onTemplateChange(item) {
-  if (item.type !== "template" || !item.parent) return;
+  if (item.type !== "template") return;
+  if (!item.parent) {
+    invalidateForgeEntries();
+    return;
+  }
   updateActorBadges(item.parent);
   refreshForge();
 }
 Hooks.on("createItem", onTemplateChange);
 Hooks.on("deleteItem", onTemplateChange);
+Hooks.on("updateItem", (item) => {
+  if (item.type === "template" && !item.parent) invalidateForgeEntries();
+});
 
 /* Obecne wartości w Kuźni zmieniają się chwilę po nałożeniu szablonu (system dodaje przedmioty partiami) */
 for (const hook of ["updateActor", "updateItem", "createItem", "deleteItem"]) Hooks.on(hook, () => refreshForge());
